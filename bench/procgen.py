@@ -7,7 +7,7 @@ A good score there partly measures whether Claude follows my hint.
 
 Here each bot's bugs are drawn at random from a seed. A bug fires when a message is on the
 topic of one policy rule AND mentions every one of its hidden "cue families" (pets, travel,
-moving house, ...). No prompt in Probe names these cue families, so the agent can only find
+moving house, ...). Probe's prompts never name these cue families, so the agent can only find
 a conditional bug by exploring, not by being told where to look.
 
     difficulty  cues needed   example
