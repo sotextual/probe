@@ -1,10 +1,10 @@
 /* The layout only this page has. The shared look is in family.css. */
 body{background:#0b1531;--ground:#0b1531;--ink:#edf4fc;--soft:#b3c6e2;--panel:#1b2b4e;--line:#6f8dba;--here:#1746b8;--go:#a9cbea;--goink:#10203f;color:var(--ink)}
-:root{--iw:max(100vw,1230px)}
-.cush{height:820px}.cush>img{object-position:50% 60%}
+:root{--iw:max(100vw,1230px);--ch:max(820px,58vw)}
+.cush{height:var(--ch)}.cush>img{object-position:50% 60%}
 .cush h1{position:absolute;left:56px;top:48px;font-size:clamp(60px,6.6vw,100px);line-height:.96;max-width:6.6ch}
 .cush .do{position:absolute;left:56px;bottom:44px;width:min(400px,34vw);display:grid;gap:18px;justify-items:start}
-.note{position:absolute;left:calc(50% + var(--x)*var(--iw));top:calc(410px + var(--y)*var(--iw));width:var(--wd,170px);font-size:14px;line-height:1.4;padding-left:14px;border-left:2px solid #a9cbea}
+.note{position:absolute;left:calc(50% + var(--x)*var(--iw));top:calc(.6*var(--ch) - .0667*var(--iw) + var(--y)*var(--iw));width:var(--wd,170px);font-size:14px;line-height:1.4;padding-left:14px;border-left:2px solid #a9cbea}
 .note.rt{transform:translateX(-100%);text-align:right;padding:0 14px 0 0;border:0;border-right:2px solid #a9cbea}
 .note b{display:block;font-size:26px;line-height:1.15;font-weight:600}
 .runs{display:grid;gap:40px;padding-top:56px;padding-bottom:56px}.run{display:grid;grid-template-columns:220px 1fr;gap:8px 40px;align-items:start}.run b{font-size:26px;line-height:1.2;font-weight:600;display:block}
