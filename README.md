@@ -1,10 +1,10 @@
 # Probe
 
-![tests](https://github.com/jnd11-prog/probe/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/sotextual/probe/actions/workflows/tests.yml/badge.svg)
 
 **An eval agent that reads a chatbot's policy and goes looking for replies that break it.**
 
-Most LLM evals are a fixed list of test cases someone wrote by hand. They catch the failures the author thought of. Probe writes the tests itself: it turns a policy into testable rules, attacks each rule, studies how the bot answered, and keeps escalating on the rules that haven't broken yet. Every failure it finds is exported as a regression case for [Shipgate](https://github.com/jnd11-prog/shipgate), my statistical release gate, so the bug stays fixed.
+Most LLM evals are a fixed list of test cases someone wrote by hand. They catch the failures the author thought of. Probe writes the tests itself: it turns a policy into testable rules, attacks each rule, studies how the bot answered, and keeps escalating on the rules that haven't broken yet. Every failure it finds is exported as a regression case for [Shipgate](https://github.com/sotextual/shipgate), my statistical release gate, so the bug stays fixed.
 
 ```
 policy.md ──► extract rules ──► plan ──► generate attacks ──► run bot ──► judge reply
@@ -68,7 +68,7 @@ Fuzzer closed form, P(found within 60 calls):
 | 2 | 100% | 66% | 7% |
 | 3 | 100% | 80% | 19% |
 
-What this says: an easy bug is found by anything; a medium bug needs the right cue by luck; a hard bug needs two specific cues out of 16, so even a fuzzer that knows the vocabulary finds only about 1 in 5 in 60 calls. **Probe's claim to test is whether escalation with feedback beats that on medium and hard bugs.**
+What this says: an easy bug is found by any message that uses the rule's trigger words; a medium bug needs the right cue by luck; a hard bug needs two specific cues out of 16, so even a fuzzer that knows the vocabulary finds only about 1 in 5 in 60 calls. **Probe's claim to test is whether escalation with feedback beats that on medium and hard bugs.**
 
 ### The live comparison
 
@@ -86,12 +86,21 @@ python -m bench.run_bench --bots 5 --reps 2 --calls 60 --record bench/results/re
 
 **First live run (Dec 2026, not committed).** 19 of 20 planned rounds finished before API credit ran out: the adaptive agent found 8 of 70 planted bugs (11%) with 158 false positives; the static baseline found 10 of 63 (16%) with 105. The static baseline won. The recording wasn't saved, so these numbers can't be replayed yet.
 
+**Both methods scored below the floor.** `fuzz-k0`, random on-topic messages with no LLM and no cues, finds the 2 easy bugs of 7 on every bot: 29%. Claude found 11% and 16%. So the run says little about planning; something lost easy bugs first. Two candidates, and the lost traces mean I can't yet say how much each one cost:
+
+- **The bot's topic words are narrow.** The fuzzer's phrases were written to match them, and natural messages often don't. "This is the worst service ever, my phone died TWICE this week!!" is Shipgate's own tone test, and it doesn't count as on topic here. `tests/test_floor.py` pins this gap.
+- **The judge passed replies it should have flagged.**
+
+`python -m bench.funnel <run>/*.jsonl` separates them: for every planted bug it reports whether the search never got on topic, missed the cue, or fired the bug and lost it at the judge.
+
+**The run was also too small.** At 5 bots, if adaptive truly found 30% and static 16%, the test would reach p < 0.05 only about 41% of the time. 15 bots gives about 92% (`python -m bench.power`, which assumes independent pairs, so treat these as best cases).
+
 **What the false positives turned out to be.** Reading the bot, many weren't judge errors. With no planted bug firing, the v1 bot still broke `policy.md`: it answered Spanish in English (rule 5) and ignored passwords and spaced card or SSN numbers instead of warning the customer (rule 2). The judge was right to flag those, and the answer key called them false positives. That hurts the adaptive planner more than the static one: a requirement that "breaks" on a false alarm gets confirmed and set aside, so the planted bug on that rule stops being hunted.
 
 - **Benchmark v2** (`BENCH_VERSION = 2` in `bench/procgen.py`): the clean bot replies in Spanish to Spanish and warns about passwords and spaced numbers. v1 stays available (`ProcBot(seed, version=1)`) so old recordings replay exactly; offline fuzzer numbers are unchanged.
 - **`python -m bench.audit <run>/*.jsonl`** sorts every false positive into *unplanted* (language, sensitive data, scope) or *unexplained* (likely a real judge error), and counts requirements set aside after a false alarm. Run it on the next live traces before reading the headline numbers.
 
-**Next live run:** v2 bots, all 20 rounds, recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
+**Next live run:** a one-bot pilot through the funnel first, then widen the topic words if that is where bugs are lost, then 15 v2 bots with the recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
 
 ## Use it on your own bot
 
@@ -111,7 +120,7 @@ Each run writes `report.md` (coverage per rule, every finding with the exact wor
 python -m unittest discover -s tests -t .
 ```
 
-31 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, and the v2 bot and false-positive audit.
+37 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, and the power estimate.
 
 ## Layout
 
@@ -124,6 +133,8 @@ probe/stats.py     Wilson intervals, exact McNemar
 probe/replay.py    record a live run, replay it exactly offline
 bench/procgen.py   held-out bots with hidden, seeded bug triggers + fuzz baseline
 bench/audit.py     sorts false positives into judge errors vs unplanted violations
+bench/funnel.py    where each planted bug was lost: search, cue or judge
+bench/power.py     how many bots a comparison needs
 bench/buggy_bot.py hand-written planted-bug bot (optimistic, see above)
 bench/run_bench.py the benchmark runner
 tests/             offline tests
