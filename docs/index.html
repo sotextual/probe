@@ -4,38 +4,31 @@
 <title>Probe: an agent that tries to break chatbots</title>
 <meta name="description" content="An eval agent that reads a chatbot’s policy and goes looking for replies that break it.">
 <link rel="stylesheet" href="family/family.css">
+<link rel="stylesheet" href="family/page.css">
 </head><body>
 <header class="head"><a class="me" href="./"><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24H48"/><path d="M0 24H7"/><circle class="g" cx="24" cy="24" r="17"/><path d="M0 24H24"/><circle class="f" cx="26" cy="24" r="5"/></svg>Probe</a><nav aria-label="Main"><a href="#results">Results</a><a class="x" href="#how">How it works</a><a href="https://github.com/sotextual/probe">Code</a></nav></header>
-<div class="stage"><img src="family/photo.webp" width="2400" height="840" alt="A blue velvet pin cushion full of pearl-headed pins, one amber, in front of a midnight satin curtain"></div>
-<main>
-<section class="say pad"><h1>An agent that tries to break chatbots</h1>
-<div class="do"><p class="lead">Probe reads a chatbot’s policy, turns it into rules, and goes looking for replies that break them. I planted bugs in test bots to see if it works. So far a plain list of attacks does better.</p>
-<div class="row"><a class="btn" href="#results">See the results</a><a class="btn q" href="https://github.com/sotextual/probe">Read the code</a></div></div></section>
-<section class="sec pad" id="results">
-<div class="ans"><h2>The plain list won</h2><p>In the first live run, both AI methods found fewer planted bugs than random on-topic messages would.</p></div>
-<h2>Planted bugs found</h2>
-<div class="bars">
-<div class="bar"><span>Random, no AI</span><span class="tr"><i style="width:87%"></i></span><span>2 of 7 (29%)</span></div>
-<div class="bar"><span>Plain list of attacks</span><span class="tr"><i style="width:48%"></i></span><span>10 of 63 (16%)</span></div>
-<div class="bar"><span>Probe’s agent</span><span class="tr"><i style="width:34%"></i></span><span>8 of 70 (11%)</span></div></div>
-<p class="small soft">A bar across the full width would be 33%. The random row comes from the offline benchmark and has a perfect judge, so it is a generous floor. The agent also raised 158 false alarms and the list 105. The run finished 19 of 20 rounds, and its recording was not saved.</p>
-</section>
+<main><section class="set cush w"><img src="family/probew.webp" alt="A blue velvet pin cushion full of pearl-headed pins, one amber, in front of a midnight satin curtain">
+<h1>An agent that tries to break chatbots</h1>
+<div class="do"><p>I planted bugs in test bots and sent Probe to find them. So far a plain list of attacks does better.</p><div class="row"><a class="btn" href="#results">See the results</a><a class="btn q" href="https://github.com/sotextual/probe">Read the code</a></div></div>
+<p class="note rt" style="--x:.150;--y:-.224"><b>158</b>false alarms from the agent</p>
+<p class="note" style="--x:.289;--y:-.241"><b>8 of 70</b>planted bugs found by the agent</p>
+<p class="note rt" style="--x:.413;--y:.143;--wd:150px"><b>10 of 63</b>found by a plain list</p></section>
+<section class="runs pad" id="results"><h2>Every circle is a planted bug. The pins found it.</h2>
+<div class="run"><p><b>Random, no AI</b>2 of 7, 29%</p><span class="dots" role="img" aria-label="2 of 7 found"><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<div class="run"><p><b>Plain list</b>10 of 63, 16%</p><span class="dots" role="img" aria-label="10 of 63 found"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<div class="run"><p><b>Probe’s agent</b>8 of 70, 11%</p><span class="dots" role="img" aria-label="8 of 70 found"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<p class="small soft">The random row comes from the offline benchmark and has a perfect judge, so it is a generous floor. The list raised 105 false alarms. The run finished 19 of 20 rounds, and its recording was not saved.</p></section>
 <section class="sec pad" id="how"><h2>How it decides what to try next</h2>
-<div class="stats">
-<p class="stat"><b>Cover first</b>Every rule is attacked once before any rule is attacked twice.</p>
-<p class="stat"><b>Push what holds</b>A rule that survives is attacked again, one level harder.</p>
-<p class="stat"><b>Confirm what breaks</b>A failure gets one more batch, to see if it happens again.</p>
-</div>
+<ol class="steps"><li><b>Cover first</b><span>Every rule is attacked once before any rule is attacked twice.</span></li><li><b>Push what holds</b><span>A rule that survives is attacked again, one level harder.</span></li><li><b>Confirm what breaks</b><span>A failure gets one more batch, to see if it happens again.</span></li></ol>
 <p class="lead">The AI writes the messages and grades the replies. Choosing what to test next is plain code, so it can be tested.</p>
-<div class="hand"><div class="pair"><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24H48"/><path d="M0 24H7"/><circle class="g" cx="24" cy="24" r="17"/><path d="M0 24H24"/><circle class="f" cx="26" cy="24" r="5"/></svg><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M0 24H24"/><circle class="g" cx="24" cy="24" r="17"/><path d="M7 24H24"/><path d="M24 7V41"/><path d="M41 24H48"/></svg></div><div><h3>Probe finds it, Shipgate keeps it fixed</h3><p>Every failure Probe finds is saved as a <a href="https://sotextual.github.io/shipgate/">Shipgate</a> test case, so the next version of the bot is checked for it.</p></div></div>
-<p class="small soft">37 offline tests. The picture at the top is a 3D render.</p></section>
-</main>
+<div class="hand"><div class="pair"><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24H48"/><path d="M0 24H7"/><circle class="g" cx="24" cy="24" r="17"/><path d="M0 24H24"/><circle class="f" cx="26" cy="24" r="5"/></svg><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M0 24H24"/><circle class="g" cx="24" cy="24" r="17"/><path d="M7 24H24"/><path d="M24 7V41"/><path d="M41 24H48"/></svg></div><div><h3>Probe finds it, Shipgate keeps it fixed</h3><p>Every failure Probe finds is saved as a <a href="https://shipgate-topaz.vercel.app">Shipgate</a> test case, so the next version of the bot is checked for it.</p></div></div>
+<p class="small soft">37 offline tests. The picture is a 3D render.</p></section></main>
 <footer><ul class="strip" aria-label="All projects">
 <li><a href="https://shelomi.framer.media/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><path class="g" d="M24.0 2.5L28.3 12.3L36.2 9.4L34.8 17.8L45.2 20.3L36.3 26.2L40.5 33.5L32.0 33.6L31.4 44.2L24.0 36.5L17.5 41.9L16.0 33.6L5.4 34.8L11.7 26.2L5.3 20.7L13.2 17.8L10.2 7.5L19.7 12.3Z"/><circle class="f" cx="24" cy="24" r="5"/></svg>Shelomi</a></li>
 <li><a href="https://sotextual.github.io/shipgate/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H24"/><circle class="g" cx="24" cy="24" r="17"/><path d="M7 24H24"/><path d="M24 7V41"/><path d="M41 24H448"/></svg>Shipgate</a></li>
 <li><a href="./" aria-current="page"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M41 24H448"/><path d="M-400 24H7"/><circle class="g on" cx="24" cy="24" r="17"/><path d="M-400 24H24"/><circle class="f" cx="26" cy="24" r="5"/></svg>Probe</a></li>
 <li><a href="https://laro-fc.jnd11.workers.dev/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><circle class="g" cx="24" cy="24" r="17"/><path class="f" d="M24 15.5l8.1 5.9-3.1 9.5h-10l-3.1-9.5z"/></svg>Laro</a></li>
-<li><a href="https://dogear-liard.vercel.app/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><path class="g" d="M10 7h18l10 10v24h-28z"/><path d="M28 7v10h10"/><path d="M-400 24H448"/></svg>Dogear</a></li>
+<li><a href="https://github.com/sotextual/dogear"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><path class="g" d="M10 7h18l10 10v24h-28z"/><path d="M28 7v10h10"/><path d="M-400 24H448"/></svg>Dogear</a></li>
 <li><span class="soon"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><circle class="g" cx="13.5" cy="24" r="9"/><circle class="g" cx="34.5" cy="24" r="9"/></svg>Nak, soon</span></li>
 </ul></footer>
 </body></html>
