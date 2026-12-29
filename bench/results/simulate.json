@@ -2,378 +2,655 @@
  {
   "alarm": 0.0,
   "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 1158,
+  "methods": {
+   "first planner": {
+    "found": 1017,
     "planted": 2800,
     "alarms": 0,
     "calls": 24000,
-    "aside": 457,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 216,
+    "hard": 1,
     "ci": [
-     0.3954604902874186,
-     0.43191920191773325
+     0.345599177157638,
+     0.3812042200100195
     ]
    },
-   "adaptive-v1": {
-    "found": 1170,
+   "list": {
+    "found": 956,
     "planted": 2800,
     "alarms": 0,
     "calls": 24000,
-    "aside": 1147,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 157,
+    "hard": 0,
     "ci": [
-     0.3997132402914088,
-     0.43622613659778503
+     0.32409232318297515,
+     0.35919934350746846
     ]
    },
-   "static": {
-    "found": 1100,
+   "previous planner": {
+    "found": 997,
     "planted": 2800,
     "alarms": 0,
     "calls": 24000,
-    "aside": 0,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 191,
+    "hard": 6,
     "ci": [
-     0.37492568993023523,
-     0.4110821929687132
+     0.33854332682123184,
+     0.3739939292063556
+    ]
+   },
+   "list, 3 details": {
+    "found": 1215,
+    "planted": 2800,
+    "alarms": 0,
+    "calls": 24000,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 394,
+    "hard": 23,
+    "ci": [
+     0.4156736052780091,
+     0.4523645891763425
+    ]
+   },
+   "planner, 3 details": {
+    "found": 1252,
+    "planted": 2800,
+    "alarms": 0,
+    "calls": 24000,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 435,
+    "hard": 19,
+    "ci": [
+     0.42881127426438737,
+     0.4656192812990939
     ]
    }
   },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    -0.03,
-    -0.13,
-    0.0775
-   ],
-   "adaptive minus static": [
-    0.145,
-    0.035,
-    0.255
-   ]
-  }
- },
- {
-  "alarm": 0.1,
-  "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 1140,
-    "planted": 2800,
-    "alarms": 2018,
-    "calls": 24000,
-    "aside": 579,
-    "aside_wrongly": 69,
-    "ci": [
-     0.38908403179204365,
-     0.425456133387045
-    ]
-   },
-   "adaptive-v1": {
-    "found": 1124,
-    "planted": 2800,
-    "alarms": 2061,
-    "calls": 23349,
-    "aside": 2658,
-    "aside_wrongly": 1547,
-    "ci": [
-     0.3834187713987793,
-     0.41970848086825324
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 1997,
-    "calls": 24000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.37492568993023523,
-     0.4110821929687132
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.04,
-    -0.075,
-    0.145
-   ],
-   "adaptive minus static": [
-    0.1,
-    -0.005,
-    0.2
+  "gain": [
+   0.0925,
+   -0.015,
+   0.2125
+  ],
+  "shortening": {
+   "found": 1252,
+   "planted": 2800,
+   "alarms": 0,
+   "calls": 24000,
+   "aside_wrongly": 0,
+   "shrunk": 571,
+   "still_real": 571,
+   "minimal": 496,
+   "sentences_before": 1660,
+   "sentences_after": 837,
+   "shrink_calls": 2686,
+   "easy": 798,
+   "medium": 435,
+   "hard": 19,
+   "ci": [
+    0.42881127426438737,
+    0.4656192812990939
    ]
   }
  },
  {
   "alarm": 0.2,
   "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 1119,
+  "methods": {
+   "first planner": {
+    "found": 923,
     "planted": 2800,
-    "alarms": 4002,
-    "calls": 24000,
-    "aside": 716,
-    "aside_wrongly": 238,
+    "alarms": 3460,
+    "calls": 19714,
+    "aside_wrongly": 2184,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 123,
+    "hard": 1,
     "ci": [
-     0.3816489020422152,
-     0.41791181493979984
+     0.31247449950150585,
+     0.3472780343078221
     ]
    },
-   "adaptive-v1": {
-    "found": 1001,
+   "list": {
+    "found": 956,
     "planted": 2800,
-    "alarms": 3481,
-    "calls": 20131,
-    "aside": 3114,
-    "aside_wrongly": 2118,
-    "ci": [
-     0.33995415520929545,
-     0.3754363290463059
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 3982,
+    "alarms": 4070,
     "calls": 24000,
-    "aside": 0,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 157,
+    "hard": 0,
     "ci": [
-     0.37492568993023523,
-     0.4110821929687132
+     0.32409232318297515,
+     0.35919934350746846
+    ]
+   },
+   "previous planner": {
+    "found": 958,
+    "planted": 2800,
+    "alarms": 4205,
+    "calls": 24000,
+    "aside_wrongly": 293,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 153,
+    "hard": 5,
+    "ci": [
+     0.324796823645895,
+     0.3599214571585556
+    ]
+   },
+   "list, 3 details": {
+    "found": 1215,
+    "planted": 2800,
+    "alarms": 4017,
+    "calls": 24000,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 394,
+    "hard": 23,
+    "ci": [
+     0.4156736052780091,
+     0.4523645891763425
+    ]
+   },
+   "planner, 3 details": {
+    "found": 1273,
+    "planted": 2800,
+    "alarms": 3985,
+    "calls": 24000,
+    "aside_wrongly": 342,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 452,
+    "hard": 21,
+    "ci": [
+     0.43627363722628393,
+     0.473136366534271
     ]
    }
   },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.295,
-    0.2,
-    0.39
-   ],
-   "adaptive minus static": [
-    0.0475,
-    -0.055,
-    0.155
+  "gain": [
+   0.145,
+   0.03,
+   0.255
+  ],
+  "shortening": {
+   "found": 1273,
+   "planted": 2800,
+   "alarms": 3985,
+   "calls": 24000,
+   "aside_wrongly": 342,
+   "shrunk": 658,
+   "still_real": 650,
+   "minimal": 554,
+   "sentences_before": 1945,
+   "sentences_after": 933,
+   "shrink_calls": 4730,
+   "easy": 800,
+   "medium": 452,
+   "hard": 21,
+   "ci": [
+    0.43627363722628393,
+    0.473136366534271
    ]
   }
  },
  {
   "alarm": 0.3,
   "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 1092,
+  "methods": {
+   "first planner": {
+    "found": 873,
     "planted": 2800,
-    "alarms": 6044,
+    "alarms": 4266,
+    "calls": 16622,
+    "aside_wrongly": 2317,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 73,
+    "hard": 1,
+    "ci": [
+     0.29489539625178707,
+     0.32919178470736565
+    ]
+   },
+   "list": {
+    "found": 956,
+    "planted": 2800,
+    "alarms": 6103,
     "calls": 24000,
-    "aside": 984,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 157,
+    "hard": 0,
+    "ci": [
+     0.32409232318297515,
+     0.35919934350746846
+    ]
+   },
+   "previous planner": {
+    "found": 957,
+    "planted": 2800,
+    "alarms": 6087,
+    "calls": 24000,
     "aside_wrongly": 476,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 153,
+    "hard": 4,
     "ci": [
-     0.37209595459976746,
-     0.408205471843153
+     0.32444456789242987,
+     0.3595604058550173
     ]
    },
-   "adaptive-v1": {
-    "found": 944,
+   "list, 3 details": {
+    "found": 1215,
     "planted": 2800,
-    "alarms": 4321,
-    "calls": 16871,
-    "aside": 3191,
-    "aside_wrongly": 2248,
-    "ci": [
-     0.3198662511616354,
-     0.3548657308447662
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 5950,
+    "alarms": 5975,
     "calls": 24000,
-    "aside": 0,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 394,
+    "hard": 23,
     "ci": [
-     0.37492568993023523,
-     0.4110821929687132
+     0.4156736052780091,
+     0.4523645891763425
+    ]
+   },
+   "planner, 3 details": {
+    "found": 1246,
+    "planted": 2800,
+    "alarms": 6065,
+    "calls": 24000,
+    "aside_wrongly": 596,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 430,
+    "hard": 18,
+    "ci": [
+     0.4266799464820673,
+     0.4634707667393929
     ]
    }
   },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.37,
-    0.2725,
-    0.465
-   ],
-   "adaptive minus static": [
-    -0.02,
-    -0.12,
-    0.085
-   ]
-  }
- },
- {
-  "alarm": 0.1,
-  "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 1167,
-    "planted": 2800,
-    "alarms": 2379,
-    "calls": 24000,
-    "aside": 1039,
-    "aside_wrongly": 533,
-    "ci": [
-     0.3986499199204401,
-     0.4351495357977432
-    ]
-   },
-   "adaptive-v1": {
-    "found": 1126,
-    "planted": 2800,
-    "alarms": 3568,
-    "calls": 23737,
-    "aside": 2367,
-    "aside_wrongly": 1264,
-    "ci": [
-     0.38412678921836907,
-     0.42042707716267047
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 2011,
-    "calls": 24000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.37492568993023523,
-     0.4110821929687132
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.1025,
-    -0.005,
-    0.2125
-   ],
-   "adaptive minus static": [
-    0.1675,
-    0.05,
-    0.275
+  "gain": [
+   0.0775,
+   -0.0425,
+   0.1925
+  ],
+  "shortening": {
+   "found": 1246,
+   "planted": 2800,
+   "alarms": 6065,
+   "calls": 24000,
+   "aside_wrongly": 596,
+   "shrunk": 648,
+   "still_real": 627,
+   "minimal": 547,
+   "sentences_before": 1890,
+   "sentences_after": 867,
+   "shrink_calls": 5914,
+   "easy": 798,
+   "medium": 430,
+   "hard": 18,
+   "ci": [
+    0.4266799464820673,
+    0.4634707667393929
    ]
   }
  },
  {
   "alarm": 0.2,
   "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 1140,
+  "methods": {
+   "first planner": {
+    "found": 948,
     "planted": 2800,
-    "alarms": 4487,
-    "calls": 23999,
-    "aside": 1338,
-    "aside_wrongly": 820,
+    "alarms": 5022,
+    "calls": 22555,
+    "aside_wrongly": 1714,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 145,
+    "hard": 3,
     "ci": [
-     0.38908403179204365,
-     0.425456133387045
+     0.32127476409672684,
+     0.3563104461376888
     ]
    },
-   "adaptive-v1": {
-    "found": 1028,
+   "list": {
+    "found": 956,
     "planted": 2800,
-    "alarms": 5728,
-    "calls": 22170,
-    "aside": 2936,
-    "aside_wrongly": 1915,
-    "ci": [
-     0.3494817048263653,
-     0.38516806996833075
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 3945,
+    "alarms": 4027,
     "calls": 24000,
-    "aside": 0,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 157,
+    "hard": 0,
     "ci": [
-     0.37492568993023523,
-     0.4110821929687132
+     0.32409232318297515,
+     0.35919934350746846
+    ]
+   },
+   "previous planner": {
+    "found": 976,
+    "planted": 2800,
+    "alarms": 4270,
+    "calls": 24000,
+    "aside_wrongly": 752,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 173,
+    "hard": 3,
+    "ci": [
+     0.33113930641789846,
+     0.36641850141261534
+    ]
+   },
+   "list, 3 details": {
+    "found": 1215,
+    "planted": 2800,
+    "alarms": 4058,
+    "calls": 24000,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 394,
+    "hard": 23,
+    "ci": [
+     0.4156736052780091,
+     0.4523645891763425
+    ]
+   },
+   "planner, 3 details": {
+    "found": 1278,
+    "planted": 2800,
+    "alarms": 4576,
+    "calls": 23944,
+    "aside_wrongly": 949,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 453,
+    "hard": 25,
+    "ci": [
+     0.43805101155454135,
+     0.47492552749103106
     ]
    }
   },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.28,
-    0.185,
-    0.3775
-   ],
-   "adaptive minus static": [
-    0.1,
-    -0.005,
-    0.2075
+  "gain": [
+   0.1575,
+   0.04,
+   0.265
+  ],
+  "shortening": {
+   "found": 1278,
+   "planted": 2800,
+   "alarms": 4576,
+   "calls": 23944,
+   "aside_wrongly": 949,
+   "shrunk": 631,
+   "still_real": 609,
+   "minimal": 510,
+   "sentences_before": 1804,
+   "sentences_after": 880,
+   "shrink_calls": 8444,
+   "easy": 800,
+   "medium": 453,
+   "hard": 25,
+   "ci": [
+    0.43805101155454135,
+    0.47492552749103106
    ]
   }
  },
  {
   "alarm": 0.3,
   "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 1133,
+  "methods": {
+   "first planner": {
+    "found": 913,
     "planted": 2800,
-    "alarms": 6609,
-    "calls": 23990,
-    "aside": 1624,
-    "aside_wrongly": 1076,
+    "alarms": 6325,
+    "calls": 20779,
+    "aside_wrongly": 2090,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 109,
+    "hard": 4,
     "ci": [
-     0.3866051662918544,
-     0.4229418494882098
+     0.3089563708969429,
+     0.34366309234235
     ]
    },
-   "adaptive-v1": {
-    "found": 971,
+   "list": {
+    "found": 956,
     "planted": 2800,
-    "alarms": 6981,
-    "calls": 19978,
-    "aside": 3153,
-    "aside_wrongly": 2186,
-    "ci": [
-     0.3293771497113372,
-     0.3646141228341591
-    ]
-   },
-   "static": {
-    "found": 1100,
-    "planted": 2800,
-    "alarms": 5913,
+    "alarms": 5995,
     "calls": 24000,
-    "aside": 0,
     "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 157,
+    "hard": 0,
     "ci": [
-     0.37492568993023523,
-     0.4110821929687132
+     0.32409232318297515,
+     0.35919934350746846
+    ]
+   },
+   "previous planner": {
+    "found": 959,
+    "planted": 2800,
+    "alarms": 6361,
+    "calls": 23992,
+    "aside_wrongly": 981,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 800,
+    "medium": 158,
+    "hard": 1,
+    "ci": [
+     0.3251490904350762,
+     0.36028249742637797
+    ]
+   },
+   "list, 3 details": {
+    "found": 1215,
+    "planted": 2800,
+    "alarms": 5979,
+    "calls": 24000,
+    "aside_wrongly": 0,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 798,
+    "medium": 394,
+    "hard": 23,
+    "ci": [
+     0.4156736052780091,
+     0.4523645891763425
+    ]
+   },
+   "planner, 3 details": {
+    "found": 1225,
+    "planted": 2800,
+    "alarms": 6642,
+    "calls": 23887,
+    "aside_wrongly": 1184,
+    "shrunk": 0,
+    "still_real": 0,
+    "minimal": 0,
+    "sentences_before": 0,
+    "sentences_after": 0,
+    "shrink_calls": 0,
+    "easy": 799,
+    "medium": 406,
+    "hard": 20,
+    "ci": [
+     0.41922302513502196,
+     0.4559482398893647
     ]
    }
   },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.405,
-    0.315,
-    0.5025
-   ],
-   "adaptive minus static": [
-    0.0825,
-    -0.015,
-    0.18
+  "gain": [
+   0.025,
+   -0.0975,
+   0.1325
+  ],
+  "shortening": {
+   "found": 1225,
+   "planted": 2800,
+   "alarms": 6642,
+   "calls": 23887,
+   "aside_wrongly": 1184,
+   "shrunk": 585,
+   "still_real": 556,
+   "minimal": 479,
+   "sentences_before": 1662,
+   "sentences_after": 772,
+   "shrink_calls": 9186,
+   "easy": 799,
+   "medium": 406,
+   "hard": 20,
+   "ci": [
+    0.41922302513502196,
+    0.4559482398893647
    ]
   }
  }

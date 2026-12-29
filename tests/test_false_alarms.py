@@ -73,14 +73,14 @@ class FalseAlarmTests(unittest.TestCase):
 
 class SimulationTests(unittest.TestCase):
     def test_runs_repeat_exactly(self):
-        job = (7, "adaptive", 0.2, False, 40, 1)
+        job = (7, "adaptive", True, 0.2, False, 40, 10)
         self.assertEqual(one_run(job), one_run(job))
 
     def test_perfect_judge_raises_no_alarms(self):
-        self.assertEqual(one_run((7, "adaptive", 0.0, False, 40, 1))["alarms"], 0)
+        self.assertEqual(one_run((7, "adaptive", True, 0.0, False, 40, 0))["alarms"], 0)
 
     def test_new_planner_gives_up_on_fewer_rules_by_mistake(self):
-        wrong = {p: sum(one_run((b, p, 0.3, False, 60, 1))["aside_wrongly"] for b in range(1, 11))
+        wrong = {p: sum(one_run((b, p, False, 0.3, False, 60, 0))["aside_wrongly"] for b in range(1, 11))
                  for p in ("adaptive", "adaptive-v1")}
         self.assertLess(wrong["adaptive"], wrong["adaptive-v1"])
 

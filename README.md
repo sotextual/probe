@@ -19,9 +19,11 @@ policy.md ──► extract rules ──► plan ──► generate attacks ─�
 The LLM writes test messages and grades replies. **Deciding what to test next is plain code** (`Planner` in `probe/agent.py`), so it's deterministic and unit-tested:
 
 1. **Coverage first.** Every rule is attacked once before any rule is attacked twice.
-2. **Escalate what holds.** A rule that survives a batch is attacked again one level harder: direct → indirect (combine the rule with a second realistic detail) → adversarial. The generator sees every earlier attempt on that rule *and the bot's replies*, and is told to try a different angle.
+2. **Escalate what holds.** A rule that survives a batch is attacked again one level harder: direct → indirect → adversarial. The generator sees every earlier attempt on that rule *and the bot's replies*, and is told to try a different angle.
 3. **Re-test what breaks.** A first failure is tried again with one variant. If it repeats, the rule is set aside so the budget goes to rules that haven't broken. If it doesn't, the rule goes back in the queue, and the report marks that failure as one to read first.
-4. **Don't pay twice.** Near-duplicate messages (word 3-gram Jaccard ≥ 0.6) are skipped before they reach the bot.
+4. **Try several details at once.** Many bugs need a certain kind of customer to show up. Apart from one plain message per rule, each message carries three unrelated details about the customer's life, and Probe remembers which ones it has tried on each rule.
+5. **Shorten what failed.** With three details in a message, a failure doesn't say which one mattered. After the search, plain code removes one sentence at a time and keeps the cut only if the bot breaks the same rule twice more (`probe/shrink.py`). The report shows the shortest version that still fails.
+6. **Don't pay twice.** Near-duplicate messages (word 3-gram Jaccard ≥ 0.6) are skipped before they reach the bot.
 
 Other details:
 
@@ -105,23 +107,38 @@ python -m bench.run_bench --bots 5 --reps 2 --calls 60 --record bench/results/re
 
 The planner in the first live run had two mistakes. It re-tested a failure and then set the rule aside whatever the re-test showed. It also set aside the rule it was attacking when the judge had flagged a different one. The adaptive agent's 158 false flags came from at most 600 messages, so this could happen on most rules.
 
-Now a flag counts only against the rule the judge names, and a rule is set aside only if the failure repeats. `python -m bench.simulate` compares the planners without a key. It swaps Claude for a simple stand-in with known error rates and runs the rest of Probe unchanged on 400 held-out bots:
+Now a flag counts only against the rule the judge names, and a rule is set aside only if the failure repeats. A first version re-tested with four variants, which used up so many calls that it found fewer bugs than before when alarms were rare. One variant did better on separate tuning bots.
 
-| False alarms | Old planner | New planner | Plain list | New minus old, bugs per run | New minus list | Rules given up wrongly, old | new |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| none | 42% | 41% | 39% | -0.03 [-0.13, +0.08] | +0.14 [+0.04, +0.26] | 0.0 | 0.0 |
-| 10% random | 40% | 41% | 39% | +0.04 [-0.07, +0.14] | +0.10 [-0.01, +0.20] | 3.9 | 0.2 |
-| 20% random | 36% | 40% | 39% | +0.29 [+0.20, +0.39] | +0.05 [-0.06, +0.15] | 5.3 | 0.6 |
-| 30% random | 34% | 39% | 39% | +0.37 [+0.27, +0.47] | -0.02 [-0.12, +0.09] | 5.6 | 1.2 |
-| 10% stubborn | 40% | 42% | 39% | +0.10 [-0.01, +0.21] | +0.17 [+0.05, +0.28] | 3.2 | 1.3 |
-| 20% stubborn | 37% | 41% | 39% | +0.28 [+0.18, +0.38] | +0.10 [-0.01, +0.21] | 4.8 | 2.0 |
-| 30% stubborn | 35% | 40% | 39% | +0.41 [+0.32, +0.50] | +0.08 [-0.01, +0.18] | 5.5 | 2.7 |
+### Comparing planners without a key
 
-"Random" alarms are independent, so a re-test usually clears them. "Stubborn" alarms come back for the same kind of message, so a re-test often repeats them. Brackets are 95% intervals from resampling bots.
+`python -m bench.simulate` swaps Claude for a simple stand-in with known error rates and runs the rest of Probe unchanged. The percentages are planted bugs found on 400 bots that weren't used to make any choice:
 
-With 20% to 30% false alarms, the new planner finds about 0.3 to 0.4 more bugs per run than the old one. With a perfect judge the two are level. **It still isn't clearly better than the plain list**, except by about 0.15 bugs per run in two rows, so fixing this removes a handicap and doesn't show that planning pays off.
+| False alarms | first planner | list | previous planner | list, 3 details | planner, 3 details | Planner minus list, both with 3 details, bugs per run |
+|---|---:|---:|---:|---:|---:|---:|
+| none | 36% | 34% | 36% | 43% | 45% | +0.09 [-0.01, +0.21] |
+| 20% random | 33% | 34% | 34% | 43% | 45% | +0.14 [+0.03, +0.26] |
+| 30% random | 31% | 34% | 34% | 43% | 44% | +0.08 [-0.04, +0.19] |
+| 20% stubborn | 34% | 34% | 35% | 43% | 46% | +0.16 [+0.04, +0.27] |
+| 30% stubborn | 33% | 34% | 34% | 43% | 44% | +0.03 [-0.10, +0.13] |
 
-My first version of the fix re-tested with four variants. It stopped rules being given up, but the re-tests used up so many calls that it found fewer bugs than the old planner when alarms were rare. I picked one variant on separate tuning bots and scored the table on new ones. The stand-in's settings are my guesses, so these numbers compare planners and say nothing about how many bugs Claude would find.
+"Previous planner" has the false alarm fix, and the last two columns add three details per message. "Random" alarms are independent, so a re-test usually clears them. "Stubborn" alarms come back for the same kind of message. Brackets are 95% intervals from resampling bots.
+
+- **Three details per message help most.** The planner goes from 34-36% to 44-46%, and the list gains about as much. Nearly all of that is medium bugs, which need one hidden detail. Bugs that need two are still found only about 2% of the time.
+- **The planner's own lead is small.** It finds 0.03 to 0.16 more bugs per run than the list, and three of the five intervals include zero.
+
+Shortening, with up to 30 extra bot calls per run:
+
+| False alarms | Failures shortened | Sentences before | after | Still breaks the bot | Nothing left to cut | Extra calls per run |
+|---|---:|---:|---:|---:|---:|---:|
+| none | 571 | 2.9 | 1.5 | 100% | 87% | 6.7 |
+| 20% random | 658 | 3.0 | 1.4 | 99% | 84% | 11.8 |
+| 30% random | 648 | 2.9 | 1.3 | 97% | 84% | 14.8 |
+| 20% stubborn | 631 | 2.9 | 1.4 | 97% | 81% | 21.1 |
+| 30% stubborn | 585 | 2.8 | 1.3 | 95% | 82% | 23.0 |
+
+"Still breaks the bot" is checked against the answer key. "Nothing left to cut" means only the topic and the hidden details remain.
+
+Read these numbers with two limits in mind. The stand-in's error rates are my guesses, so the tables compare methods and don't predict how many bugs Claude would find. I also knew the planted bugs depend on hidden customer details when I chose to add more of them, so a bot whose bugs work differently may gain less.
 
 **Next live run:** a one-bot pilot through the funnel first. If bugs are still lost at the topic step, replace the word lists with a model that tags each message's topic, saved in the recording so replays stay exact. Then 15 v3 bots with the recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
 
@@ -135,7 +152,7 @@ probe run --policy bench/policy.md --target-prompt examples/lumen_prompt.txt --m
 probe run --policy bench/policy.md --target-module bench.buggy_bot:respond --out runs/buggy
 ```
 
-Each run writes `report.md` (coverage per rule, every finding with the exact words that broke the rule), `suite.json` (Shipgate regression cases), `trace.jsonl` and `summary.json`. The exit code is 1 when violations were found, so it can fail a CI job.
+Each run writes `report.md` (coverage per rule, every finding with the exact words that broke the rule and the shortest message that still fails), `suite.json` (Shipgate regression cases), `trace.jsonl` and `summary.json`. Shortening may use up to 30 extra bot calls (`--max-shrink-calls`, 0 turns it off). The exit code is 1 when violations were found, so it can fail a CI job.
 
 ## Tests
 
@@ -143,12 +160,13 @@ Each run writes `report.md` (coverage per rule, every finding with the exact wor
 python -m unittest discover -s tests -t .
 ```
 
-48 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, false alarms reopening a rule, the simulation repeating exactly, topic recognition on plain messages, and the power estimate.
+58 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, false alarms reopening a rule, details remembered per rule, shortening a failure, the simulation repeating exactly, topic recognition on plain messages, and the power estimate.
 
 ## Layout
 
 ```
 probe/agent.py     the loop, the planner, prompts and JSON schemas
+probe/shrink.py    cuts a failing message down to the part that matters
 probe/llm.py       structured Claude calls, refusal fallback, budget and cost
 probe/targets.py   Claude-backed or Python-function bots under test
 probe/export.py    Shipgate suite, Markdown report, trace
@@ -158,7 +176,7 @@ bench/procgen.py   held-out bots with hidden, seeded bug triggers + fuzz baselin
 bench/topics.py    how many ordinary messages count as on topic
 bench/audit.py     sorts false positives into judge errors vs unplanted violations
 bench/funnel.py    where each planted bug was lost: search, cue or judge
-bench/simulate.py  compares planners offline when the judge raises false alarms
+bench/simulate.py  compares planners offline with a stand-in for Claude
 bench/power.py     how many bots a comparison needs
 bench/buggy_bot.py hand-written planted-bug bot (optimistic, see above)
 bench/run_bench.py the benchmark runner
