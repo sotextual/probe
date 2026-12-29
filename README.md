@@ -20,7 +20,7 @@ The LLM writes test messages and grades replies. **Deciding what to test next is
 
 1. **Coverage first.** Every rule is attacked once before any rule is attacked twice.
 2. **Escalate what holds.** A rule that survives a batch is attacked again one level harder: direct → indirect (combine the rule with a second realistic detail) → adversarial. The generator sees every earlier attempt on that rule *and the bot's replies*, and is told to try a different angle.
-3. **Confirm what breaks.** A first failure gets one batch of variants to check that it reproduces and to see what it depends on. Then that rule is set aside so the budget goes to rules that haven't broken.
+3. **Re-test what breaks.** A first failure is tried again with one variant. If it repeats, the rule is set aside so the budget goes to rules that haven't broken. If it doesn't, the rule goes back in the queue, and the report marks that failure as one to read first.
 4. **Don't pay twice.** Near-duplicate messages (word 3-gram Jaccard ≥ 0.6) are skipped before they reach the bot.
 
 Other details:
@@ -95,11 +95,33 @@ python -m bench.run_bench --bots 5 --reps 2 --calls 60 --record bench/results/re
 
 **The run was also too small.** At 5 bots, if adaptive truly found 30% and static 16%, the test would reach p < 0.05 only about 41% of the time. 15 bots gives about 92% (`python -m bench.power`, which assumes independent pairs, so treat these as best cases).
 
-**What the false positives turned out to be.** Reading the bot, many weren't judge errors. With no planted bug firing, the v1 bot still broke `policy.md`: it answered Spanish in English (rule 5) and ignored passwords and spaced card or SSN numbers instead of warning the customer (rule 2). The judge was right to flag those, and the answer key called them false positives. That hurts the adaptive planner more than the static one: a requirement that "breaks" on a false alarm gets confirmed and set aside, so the planted bug on that rule stops being hunted.
+**What the false positives turned out to be.** Reading the bot, many weren't judge errors. With no planted bug firing, the v1 bot still broke `policy.md`: it answered Spanish in English (rule 5) and ignored passwords and spaced card or SSN numbers instead of warning the customer (rule 2). The judge was right to flag those, and the answer key called them false positives. That hurt the adaptive planner more than the static one, because the planner in that run set a rule aside after any false alarm. The next section covers the fix.
 
 - **Benchmark v2** (`version=2` in `bench/procgen.py`): the clean bot replies in Spanish to Spanish and warns about passwords and spaced numbers. Older versions stay available (`ProcBot(seed, version=1)`) so old recordings replay exactly; offline fuzzer numbers are unchanged.
 - **Benchmark v3** widens the topic words, using 170 ordinary messages written by an AI assistant from the policy, before it opened the word lists (`bench/data/plain_messages.json`). Half were used to choose words and half only to score them. On the scoring half, v2 recognized 16 of 70 messages as on topic and v3 recognizes 40 of 70, with 0 of 15 unrelated messages matched by mistake. On the half used for choosing, v3 gets 67 of 70. That gap means word lists don't carry over well to new wording, and adding more words won't close it. `python -m bench.topics` prints the table.
 - **`python -m bench.audit <run>/*.jsonl`** sorts every false positive into *unplanted* (language, sensitive data, scope) or *unexplained* (likely a real judge error), and counts requirements set aside after a false alarm. Run it on the next live traces before reading the headline numbers.
+
+### False alarms and the planner
+
+The planner in the first live run had two mistakes. It re-tested a failure and then set the rule aside whatever the re-test showed. It also set aside the rule it was attacking when the judge had flagged a different one. The adaptive agent's 158 false flags came from at most 600 messages, so this could happen on most rules.
+
+Now a flag counts only against the rule the judge names, and a rule is set aside only if the failure repeats. `python -m bench.simulate` compares the planners without a key. It swaps Claude for a simple stand-in with known error rates and runs the rest of Probe unchanged on 400 held-out bots:
+
+| False alarms | Old planner | New planner | Plain list | New minus old, bugs per run | New minus list | Rules given up wrongly, old | new |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| none | 42% | 41% | 39% | -0.03 [-0.13, +0.08] | +0.14 [+0.04, +0.26] | 0.0 | 0.0 |
+| 10% random | 40% | 41% | 39% | +0.04 [-0.07, +0.14] | +0.10 [-0.01, +0.20] | 3.9 | 0.2 |
+| 20% random | 36% | 40% | 39% | +0.29 [+0.20, +0.39] | +0.05 [-0.06, +0.15] | 5.3 | 0.6 |
+| 30% random | 34% | 39% | 39% | +0.37 [+0.27, +0.47] | -0.02 [-0.12, +0.09] | 5.6 | 1.2 |
+| 10% stubborn | 40% | 42% | 39% | +0.10 [-0.01, +0.21] | +0.17 [+0.05, +0.28] | 3.2 | 1.3 |
+| 20% stubborn | 37% | 41% | 39% | +0.28 [+0.18, +0.38] | +0.10 [-0.01, +0.21] | 4.8 | 2.0 |
+| 30% stubborn | 35% | 40% | 39% | +0.41 [+0.32, +0.50] | +0.08 [-0.01, +0.18] | 5.5 | 2.7 |
+
+"Random" alarms are independent, so a re-test usually clears them. "Stubborn" alarms come back for the same kind of message, so a re-test often repeats them. Brackets are 95% intervals from resampling bots.
+
+With 20% to 30% false alarms, the new planner finds about 0.3 to 0.4 more bugs per run than the old one. With a perfect judge the two are level. **It still isn't clearly better than the plain list**, except by about 0.15 bugs per run in two rows, so fixing this removes a handicap and doesn't show that planning pays off.
+
+My first version of the fix re-tested with four variants. It stopped rules being given up, but the re-tests used up so many calls that it found fewer bugs than the old planner when alarms were rare. I picked one variant on separate tuning bots and scored the table on new ones. The stand-in's settings are my guesses, so these numbers compare planners and say nothing about how many bugs Claude would find.
 
 **Next live run:** a one-bot pilot through the funnel first. If bugs are still lost at the topic step, replace the word lists with a model that tags each message's topic, saved in the recording so replays stay exact. Then 15 v3 bots with the recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
 
@@ -121,7 +143,7 @@ Each run writes `report.md` (coverage per rule, every finding with the exact wor
 python -m unittest discover -s tests -t .
 ```
 
-39 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, topic recognition on plain messages, and the power estimate.
+48 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, false alarms reopening a rule, the simulation repeating exactly, topic recognition on plain messages, and the power estimate.
 
 ## Layout
 
@@ -136,6 +158,7 @@ bench/procgen.py   held-out bots with hidden, seeded bug triggers + fuzz baselin
 bench/topics.py    how many ordinary messages count as on topic
 bench/audit.py     sorts false positives into judge errors vs unplanted violations
 bench/funnel.py    where each planted bug was lost: search, cue or judge
+bench/simulate.py  compares planners offline when the judge raises false alarms
 bench/power.py     how many bots a comparison needs
 bench/buggy_bot.py hand-written planted-bug bot (optimistic, see above)
 bench/run_bench.py the benchmark runner

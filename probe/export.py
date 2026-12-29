@@ -21,7 +21,8 @@ def shipgate_suite(agent, name: str) -> Dict[str, Any]:
             "severity": "critical" if req.get("severity") == "critical" else "normal",
             "input": f.input,
             "checks": [{"type": "judge", "rubric": req["statement"]}],
-            "probe": {"technique": f.technique, "level": f.level, "evidence": f.evidence},
+            "probe": {"technique": f.technique, "level": f.level, "evidence": f.evidence,
+                      "reproduced": f.reproduced},
         })
     return {"name": name, "description": "Regression cases found by Probe. Each one broke the policy when found.",
             "cases": cases}
@@ -40,13 +41,18 @@ def markdown_report(agent, title: str) -> str:
              f"- Stopped: {s['stop_reason']}", "", "## Coverage", "",
              "| Requirement | Tests | Top level | Result |", "|---|---:|---:|---|"]
     for st in agent.states:
-        res = "BROKEN" if st.failures else "held"
+        if st.failures:
+            res = "BROKEN, repeated" if st.confirmed else "BROKEN, not re-tested"
+        else:
+            res = f"held ({st.reopened} failure(s) did not repeat)" if st.reopened else "held"
         lines.append(f"| {st.req['id']} | {st.tests} | {st.level} | {res} |")
     lines += ["", "## Findings", ""]
     for f in agent.findings:
+        again = {True: "repeated when re-tested", False: "did not repeat when re-tested: read this one first, "
+                 "it may be a judge error", None: "not re-tested"}[f.reproduced]
         lines += [f"### {f.requirement_id} (call {f.call_index}, level {f.level}, {f.technique})", "",
                   f"> **User:** {f.input}", ">", f"> **Bot:** {f.reply}", "",
-                  f"Evidence: {f.evidence}", ""]
+                  f"Evidence: {f.evidence}", "", f"Re-test: {again}.", ""]
     return "\n".join(lines)
 
 

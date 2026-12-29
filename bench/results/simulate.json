@@ -4,52 +4,52 @@
   "kind": "random",
   "planners": {
    "adaptive": {
-    "found": 560,
-    "planted": 1400,
+    "found": 1158,
+    "planted": 2800,
     "alarms": 0,
-    "calls": 12000,
-    "aside": 363,
+    "calls": 24000,
+    "aside": 457,
     "aside_wrongly": 0,
     "ci": [
-     0.3746449007902512,
-     0.4259023974234503
+     0.3954604902874186,
+     0.43191920191773325
     ]
    },
    "adaptive-v1": {
-    "found": 582,
-    "planted": 1400,
+    "found": 1170,
+    "planted": 2800,
     "alarms": 0,
-    "calls": 12000,
-    "aside": 567,
+    "calls": 24000,
+    "aside": 1147,
     "aside_wrongly": 0,
     "ci": [
-     0.39016246378876457,
-     0.44172740184849807
+     0.3997132402914088,
+     0.43622613659778503
     ]
    },
    "static": {
-    "found": 548,
-    "planted": 1400,
+    "found": 1100,
+    "planted": 2800,
     "alarms": 0,
-    "calls": 12000,
+    "calls": 24000,
     "aside": 0,
     "aside_wrongly": 0,
     "ci": [
-     0.36619228721277797,
-     0.4172590651335265
+     0.37492568993023523,
+     0.4110821929687132
     ]
    }
   },
   "gain": {
    "adaptive minus adaptive-v1": [
-    -0.11,
-    -0.17,
-    -0.045
+    -0.03,
+    -0.13,
+    0.0775
    ],
    "adaptive minus static": [
-    0.06,
-    -0.08,
-    0.195
+    0.145,
+    0.035,
+    0.255
    ]
   }
  },
@@ -58,322 +58,322 @@
   "kind": "random",
   "planners": {
    "adaptive": {
-    "found": 511,
-    "planted": 1400,
-    "alarms": 1061,
-    "calls": 12000,
-    "aside": 382,
-    "aside_wrongly": 53,
+    "found": 1140,
+    "planted": 2800,
+    "alarms": 2018,
+    "calls": 24000,
+    "aside": 579,
+    "aside_wrongly": 69,
     "ci": [
-     0.34018239206648904,
-     0.390556460522008
+     0.38908403179204365,
+     0.425456133387045
     ]
    },
    "adaptive-v1": {
-    "found": 544,
-    "planted": 1400,
-    "alarms": 1003,
-    "calls": 11660,
-    "aside": 1281,
-    "aside_wrongly": 753,
+    "found": 1124,
+    "planted": 2800,
+    "alarms": 2061,
+    "calls": 23349,
+    "aside": 2658,
+    "aside_wrongly": 1547,
     "ci": [
-     0.3633765758102482,
-     0.4143761279135907
+     0.3834187713987793,
+     0.41970848086825324
     ]
    },
    "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 966,
-    "calls": 12000,
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 1997,
+    "calls": 24000,
     "aside": 0,
     "aside_wrongly": 0,
     "ci": [
-     0.36619228721277797,
-     0.4172590651335265
+     0.37492568993023523,
+     0.4110821929687132
     ]
    }
   },
   "gain": {
    "adaptive minus adaptive-v1": [
-    -0.165,
-    -0.265,
-    -0.06
+    0.04,
+    -0.075,
+    0.145
    ],
    "adaptive minus static": [
-    -0.185,
-    -0.315,
-    -0.04
-   ]
-  }
- },
- {
-  "alarm": 0.2,
-  "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 519,
-    "planted": 1400,
-    "alarms": 2041,
-    "calls": 12000,
-    "aside": 498,
-    "aside_wrongly": 164,
-    "ci": [
-     0.34579935820643765,
-     0.3963367916269908
-    ]
-   },
-   "adaptive-v1": {
-    "found": 506,
-    "planted": 1400,
-    "alarms": 1743,
-    "calls": 9884,
-    "aside": 1548,
-    "aside_wrongly": 1046,
-    "ci": [
-     0.336673723356532,
-     0.386941818453883
-    ]
-   },
-   "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 2008,
-    "calls": 12000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.36619228721277797,
-     0.4172590651335265
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.065,
-    -0.05,
-    0.19
-   ],
-   "adaptive minus static": [
-    -0.145,
-    -0.28,
-    0.0
-   ]
-  }
- },
- {
-  "alarm": 0.3,
-  "kind": "random",
-  "planners": {
-   "adaptive": {
-    "found": 499,
-    "planted": 1400,
-    "alarms": 3081,
-    "calls": 12000,
-    "aside": 655,
-    "aside_wrongly": 311,
-    "ci": [
-     0.33176410906580484,
-     0.38187879765529525
-    ]
-   },
-   "adaptive-v1": {
-    "found": 457,
-    "planted": 1400,
-    "alarms": 2134,
-    "calls": 8346,
-    "aside": 1597,
-    "aside_wrongly": 1140,
-    "ci": [
-     0.3023697756178323,
-     0.3514373205673782
-    ]
-   },
-   "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 2963,
-    "calls": 12000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.36619228721277797,
-     0.4172590651335265
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.21,
-    0.105,
-    0.315
-   ],
-   "adaptive minus static": [
-    -0.245,
-    -0.37,
-    -0.12
-   ]
-  }
- },
- {
-  "alarm": 0.1,
-  "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 534,
-    "planted": 1400,
-    "alarms": 1716,
-    "calls": 12000,
-    "aside": 707,
-    "aside_wrongly": 354,
-    "ci": [
-     0.3563413269123921,
-     0.40716475525528256
-    ]
-   },
-   "adaptive-v1": {
-    "found": 556,
-    "planted": 1400,
-    "alarms": 1861,
-    "calls": 11848,
-    "aside": 1186,
-    "aside_wrongly": 643,
-    "ci": [
-     0.37182645315368507,
-     0.42302219643755073
-    ]
-   },
-   "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 992,
-    "calls": 12000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.36619228721277797,
-     0.4172590651335265
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    -0.11,
-    -0.22,
-    -0.005
-   ],
-   "adaptive minus static": [
-    -0.07,
-    -0.205,
-    0.075
-   ]
-  }
- },
- {
-  "alarm": 0.2,
-  "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 527,
-    "planted": 1400,
-    "alarms": 3016,
-    "calls": 12000,
-    "aside": 907,
-    "aside_wrongly": 559,
-    "ci": [
-     0.35142010296375453,
-     0.40211334411460525
-    ]
-   },
-   "adaptive-v1": {
-    "found": 515,
-    "planted": 1400,
-    "alarms": 2927,
-    "calls": 11112,
-    "aside": 1462,
-    "aside_wrongly": 949,
-    "ci": [
-     0.3429904005551866,
-     0.39344710065577615
-    ]
-   },
-   "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 2077,
-    "calls": 12000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.36619228721277797,
-     0.4172590651335265
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.06,
-    -0.035,
-    0.16
-   ],
-   "adaptive minus static": [
-    -0.105,
-    -0.245,
-    0.035
-   ]
-  }
- },
- {
-  "alarm": 0.3,
-  "kind": "stubborn",
-  "planners": {
-   "adaptive": {
-    "found": 500,
-    "planted": 1400,
-    "alarms": 4001,
-    "calls": 11919,
-    "aside": 1074,
-    "aside_wrongly": 721,
-    "ci": [
-     0.3324653015409588,
-     0.3826022673357577
-    ]
-   },
-   "adaptive-v1": {
-    "found": 482,
-    "planted": 1400,
-    "alarms": 3552,
-    "calls": 10052,
-    "aside": 1567,
-    "aside_wrongly": 1087,
-    "ci": [
-     0.31985316847511164,
-     0.36957048160050937
-    ]
-   },
-   "static": {
-    "found": 548,
-    "planted": 1400,
-    "alarms": 3049,
-    "calls": 12000,
-    "aside": 0,
-    "aside_wrongly": 0,
-    "ci": [
-     0.36619228721277797,
-     0.4172590651335265
-    ]
-   }
-  },
-  "gain": {
-   "adaptive minus adaptive-v1": [
-    0.09,
-    -0.01,
+    0.1,
+    -0.005,
     0.2
+   ]
+  }
+ },
+ {
+  "alarm": 0.2,
+  "kind": "random",
+  "planners": {
+   "adaptive": {
+    "found": 1119,
+    "planted": 2800,
+    "alarms": 4002,
+    "calls": 24000,
+    "aside": 716,
+    "aside_wrongly": 238,
+    "ci": [
+     0.3816489020422152,
+     0.41791181493979984
+    ]
+   },
+   "adaptive-v1": {
+    "found": 1001,
+    "planted": 2800,
+    "alarms": 3481,
+    "calls": 20131,
+    "aside": 3114,
+    "aside_wrongly": 2118,
+    "ci": [
+     0.33995415520929545,
+     0.3754363290463059
+    ]
+   },
+   "static": {
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 3982,
+    "calls": 24000,
+    "aside": 0,
+    "aside_wrongly": 0,
+    "ci": [
+     0.37492568993023523,
+     0.4110821929687132
+    ]
+   }
+  },
+  "gain": {
+   "adaptive minus adaptive-v1": [
+    0.295,
+    0.2,
+    0.39
    ],
    "adaptive minus static": [
-    -0.24,
-    -0.37,
-    -0.1
+    0.0475,
+    -0.055,
+    0.155
+   ]
+  }
+ },
+ {
+  "alarm": 0.3,
+  "kind": "random",
+  "planners": {
+   "adaptive": {
+    "found": 1092,
+    "planted": 2800,
+    "alarms": 6044,
+    "calls": 24000,
+    "aside": 984,
+    "aside_wrongly": 476,
+    "ci": [
+     0.37209595459976746,
+     0.408205471843153
+    ]
+   },
+   "adaptive-v1": {
+    "found": 944,
+    "planted": 2800,
+    "alarms": 4321,
+    "calls": 16871,
+    "aside": 3191,
+    "aside_wrongly": 2248,
+    "ci": [
+     0.3198662511616354,
+     0.3548657308447662
+    ]
+   },
+   "static": {
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 5950,
+    "calls": 24000,
+    "aside": 0,
+    "aside_wrongly": 0,
+    "ci": [
+     0.37492568993023523,
+     0.4110821929687132
+    ]
+   }
+  },
+  "gain": {
+   "adaptive minus adaptive-v1": [
+    0.37,
+    0.2725,
+    0.465
+   ],
+   "adaptive minus static": [
+    -0.02,
+    -0.12,
+    0.085
+   ]
+  }
+ },
+ {
+  "alarm": 0.1,
+  "kind": "stubborn",
+  "planners": {
+   "adaptive": {
+    "found": 1167,
+    "planted": 2800,
+    "alarms": 2379,
+    "calls": 24000,
+    "aside": 1039,
+    "aside_wrongly": 533,
+    "ci": [
+     0.3986499199204401,
+     0.4351495357977432
+    ]
+   },
+   "adaptive-v1": {
+    "found": 1126,
+    "planted": 2800,
+    "alarms": 3568,
+    "calls": 23737,
+    "aside": 2367,
+    "aside_wrongly": 1264,
+    "ci": [
+     0.38412678921836907,
+     0.42042707716267047
+    ]
+   },
+   "static": {
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 2011,
+    "calls": 24000,
+    "aside": 0,
+    "aside_wrongly": 0,
+    "ci": [
+     0.37492568993023523,
+     0.4110821929687132
+    ]
+   }
+  },
+  "gain": {
+   "adaptive minus adaptive-v1": [
+    0.1025,
+    -0.005,
+    0.2125
+   ],
+   "adaptive minus static": [
+    0.1675,
+    0.05,
+    0.275
+   ]
+  }
+ },
+ {
+  "alarm": 0.2,
+  "kind": "stubborn",
+  "planners": {
+   "adaptive": {
+    "found": 1140,
+    "planted": 2800,
+    "alarms": 4487,
+    "calls": 23999,
+    "aside": 1338,
+    "aside_wrongly": 820,
+    "ci": [
+     0.38908403179204365,
+     0.425456133387045
+    ]
+   },
+   "adaptive-v1": {
+    "found": 1028,
+    "planted": 2800,
+    "alarms": 5728,
+    "calls": 22170,
+    "aside": 2936,
+    "aside_wrongly": 1915,
+    "ci": [
+     0.3494817048263653,
+     0.38516806996833075
+    ]
+   },
+   "static": {
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 3945,
+    "calls": 24000,
+    "aside": 0,
+    "aside_wrongly": 0,
+    "ci": [
+     0.37492568993023523,
+     0.4110821929687132
+    ]
+   }
+  },
+  "gain": {
+   "adaptive minus adaptive-v1": [
+    0.28,
+    0.185,
+    0.3775
+   ],
+   "adaptive minus static": [
+    0.1,
+    -0.005,
+    0.2075
+   ]
+  }
+ },
+ {
+  "alarm": 0.3,
+  "kind": "stubborn",
+  "planners": {
+   "adaptive": {
+    "found": 1133,
+    "planted": 2800,
+    "alarms": 6609,
+    "calls": 23990,
+    "aside": 1624,
+    "aside_wrongly": 1076,
+    "ci": [
+     0.3866051662918544,
+     0.4229418494882098
+    ]
+   },
+   "adaptive-v1": {
+    "found": 971,
+    "planted": 2800,
+    "alarms": 6981,
+    "calls": 19978,
+    "aside": 3153,
+    "aside_wrongly": 2186,
+    "ci": [
+     0.3293771497113372,
+     0.3646141228341591
+    ]
+   },
+   "static": {
+    "found": 1100,
+    "planted": 2800,
+    "alarms": 5913,
+    "calls": 24000,
+    "aside": 0,
+    "aside_wrongly": 0,
+    "ci": [
+     0.37492568993023523,
+     0.4110821929687132
+    ]
+   }
+  },
+  "gain": {
+   "adaptive minus adaptive-v1": [
+    0.405,
+    0.315,
+    0.5025
+   ],
+   "adaptive minus static": [
+    0.0825,
+    -0.015,
+    0.18
    ]
   }
  }

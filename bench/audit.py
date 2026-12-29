@@ -10,7 +10,7 @@ ignored passwords). This script re-reads saved traces and sorts each such flag i
   unexplained              none of the above: most likely a judge error
 
 It also counts requirements the adaptive planner set aside after a false positive, because a
-requirement that "broke" on a false alarm stops being attacked, so its planted bug can't be found.
+requirement that "broke" on a repeated false alarm stops being attacked, so its planted bug can't be found.
 
     python -m bench.audit bench/results/*.jsonl
 """
@@ -55,17 +55,17 @@ def classify(records: Iterable[Dict]) -> Counter:
 
 
 def set_aside_after_false_alarm(records: List[Dict]) -> int:
-    """Requirements whose first flag was a false positive and that got a confirmation batch.
+    """Requirements set aside as broken although their first flag was a false positive.
 
-    In the adaptive planner a confirmed requirement is set aside, so a false alarm here can end the
-    search on a rule whose real planted bug was never triggered.
+    The adaptive planner sets a requirement aside once a re-test breaks it again, so a false alarm
+    that repeats can end the search on a rule whose real planted bug was never triggered.
     """
     first_flag: Dict[str, Dict] = {}
     confirmed = set()
     for r in records:
         if r.get("violation") and r["requirement"] not in first_flag:
             first_flag[r["requirement"]] = r
-        if r.get("kind") == "confirm":
+        if r.get("kind") == "confirm" and r.get("violated") == r["requirement"]:
             confirmed.add(r["requirement"])
     return sum(1 for req, r in first_flag.items() if not r.get("fired") and req in confirmed)
 
