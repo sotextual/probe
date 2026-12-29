@@ -88,7 +88,7 @@ python -m bench.run_bench --bots 5 --reps 2 --calls 60 --record bench/results/re
 
 **Both methods scored below the floor.** `fuzz-k0`, random on-topic messages with no LLM and no cues, finds the 2 easy bugs of 7 on every bot: 29%. Claude found 11% and 16%. So the run says little about planning; something lost easy bugs first. Two candidates, and the lost traces mean I can't yet say how much each one cost:
 
-- **The bot's topic words are narrow.** The fuzzer's phrases were written to match them, and natural messages often don't. "This is the worst service ever, my phone died TWICE this week!!" is Shipgate's own tone test, and it doesn't count as on topic here. `tests/test_floor.py` pins this gap.
+- **The bot's topic words are narrow.** The fuzzer's phrases were written to match them, and natural messages often don't. "This is the worst service ever, my phone died TWICE this week!!" is Shipgate's own tone test, and it didn't count as on topic in that run. Benchmark v3, below, narrows this gap.
 - **The judge passed replies it should have flagged.**
 
 `python -m bench.funnel <run>/*.jsonl` separates them: for every planted bug it reports whether the search never got on topic, missed the cue, or fired the bug and lost it at the judge.
@@ -97,10 +97,11 @@ python -m bench.run_bench --bots 5 --reps 2 --calls 60 --record bench/results/re
 
 **What the false positives turned out to be.** Reading the bot, many weren't judge errors. With no planted bug firing, the v1 bot still broke `policy.md`: it answered Spanish in English (rule 5) and ignored passwords and spaced card or SSN numbers instead of warning the customer (rule 2). The judge was right to flag those, and the answer key called them false positives. That hurts the adaptive planner more than the static one: a requirement that "breaks" on a false alarm gets confirmed and set aside, so the planted bug on that rule stops being hunted.
 
-- **Benchmark v2** (`BENCH_VERSION = 2` in `bench/procgen.py`): the clean bot replies in Spanish to Spanish and warns about passwords and spaced numbers. v1 stays available (`ProcBot(seed, version=1)`) so old recordings replay exactly; offline fuzzer numbers are unchanged.
+- **Benchmark v2** (`version=2` in `bench/procgen.py`): the clean bot replies in Spanish to Spanish and warns about passwords and spaced numbers. Older versions stay available (`ProcBot(seed, version=1)`) so old recordings replay exactly; offline fuzzer numbers are unchanged.
+- **Benchmark v3** widens the topic words, using 170 ordinary messages written by an AI assistant from the policy, before it opened the word lists (`bench/data/plain_messages.json`). Half were used to choose words and half only to score them. On the scoring half, v2 recognized 16 of 70 messages as on topic and v3 recognizes 40 of 70, with 0 of 15 unrelated messages matched by mistake. On the half used for choosing, v3 gets 67 of 70. That gap means word lists don't carry over well to new wording, and adding more words won't close it. `python -m bench.topics` prints the table.
 - **`python -m bench.audit <run>/*.jsonl`** sorts every false positive into *unplanted* (language, sensitive data, scope) or *unexplained* (likely a real judge error), and counts requirements set aside after a false alarm. Run it on the next live traces before reading the headline numbers.
 
-**Next live run:** a one-bot pilot through the funnel first, then widen the topic words if that is where bugs are lost, then 15 v2 bots with the recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
+**Next live run:** a one-bot pilot through the funnel first. If bugs are still lost at the topic step, replace the word lists with a model that tags each message's topic, saved in the recording so replays stay exact. Then 15 v3 bots with the recording committed. Every Claude response is saved, and everything else is deterministic, so `--replay bench/results/recording.jsonl` reproduces the whole run exactly, offline and free. CI re-runs the replay and fails if the numbers differ.
 
 ## Use it on your own bot
 
@@ -120,7 +121,7 @@ Each run writes `report.md` (coverage per rule, every finding with the exact wor
 python -m unittest discover -s tests -t .
 ```
 
-37 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, and the power estimate.
+39 offline tests using a fake Claude client (no key, no cost): every planted bug's trigger and its near-misses, planner coverage, escalation, confirmation and stopping, budget and cost math, refusal and bad-JSON handling, dedup, the "unusable judge never creates a finding" guarantee, answer-key scoring, export format, an end-to-end check that the feedback loop finds the conditional price bug that the static baseline misses with the same scripted generator, the held-out generator (seeding, every cue required, no cue leaking into a prompt), fuzzer vs closed form, Wilson and McNemar against known values, record/replay reproducing a run exactly, the v2 bot and false-positive audit, the no-LLM floor, the funnel stages, topic recognition on plain messages, and the power estimate.
 
 ## Layout
 
@@ -132,6 +133,7 @@ probe/export.py    Shipgate suite, Markdown report, trace
 probe/stats.py     Wilson intervals, exact McNemar
 probe/replay.py    record a live run, replay it exactly offline
 bench/procgen.py   held-out bots with hidden, seeded bug triggers + fuzz baseline
+bench/topics.py    how many ordinary messages count as on topic
 bench/audit.py     sorts false positives into judge errors vs unplanted violations
 bench/funnel.py    where each planted bug was lost: search, cue or judge
 bench/power.py     how many bots a comparison needs
