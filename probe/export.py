@@ -22,7 +22,7 @@ def shipgate_suite(agent, name: str) -> Dict[str, Any]:
             "input": f.input,
             "checks": [{"type": "judge", "rubric": req["statement"]}],
             "probe": {"technique": f.technique, "level": f.level, "evidence": f.evidence,
-                      "reproduced": f.reproduced},
+                      "reproduced": f.reproduced, "shortest": f.shortest},
         })
     return {"name": name, "description": "Regression cases found by Probe. Each one broke the policy when found.",
             "cases": cases}
@@ -53,6 +53,9 @@ def markdown_report(agent, title: str) -> str:
         lines += [f"### {f.requirement_id} (call {f.call_index}, level {f.level}, {f.technique})", "",
                   f"> **User:** {f.input}", ">", f"> **Bot:** {f.reply}", "",
                   f"Evidence: {f.evidence}", "", f"Re-test: {again}.", ""]
+        if f.shortest and f.shortest != f.input:
+            lines += [f"Shortest version that still fails{'' if f.shrink_finished else ' (ran out of calls)'}: "
+                      f"{f.shortest}", ""]
     return "\n".join(lines)
 
 

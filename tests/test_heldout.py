@@ -67,7 +67,7 @@ class ProcgenTests(unittest.TestCase):
     def test_no_cue_word_appears_in_any_probe_prompt(self):
         """The point of the held-out set: Probe's prompts must not hint at the hidden cues."""
         prompts = [agent_mod.EXTRACT_SYSTEM, agent_mod.GENERATE_SYSTEM, agent_mod.JUDGE_SYSTEM,
-                   *agent_mod.LEVELS.values(), POLICY]
+                   *agent_mod.LEVELS.values(), agent_mod.PACK, agent_mod.PACK_FIRST, POLICY]
         for fam, (pat, _) in CUES.items():
             for text in prompts:
                 self.assertFalse(matches(pat, text), f"cue family {fam!r} leaks into a prompt")

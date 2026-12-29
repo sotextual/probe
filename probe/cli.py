@@ -21,6 +21,8 @@ def main(argv=None) -> int:
     r.add_argument("--target-model", default="claude-opus-5-5")
     r.add_argument("--planner", choices=["adaptive", "static"], default="adaptive")
     r.add_argument("--max-target-calls", type=int, default=120)
+    r.add_argument("--max-shrink-calls", type=int, default=30,
+                   help="extra bot calls for cutting repeated failures down to the part that matters (0 = off)")
     r.add_argument("--batch-size", type=int, default=4)
     r.add_argument("--max-usd", type=float, default=5.0)
     r.add_argument("--generator-model", default="claude-opus-5-5")
@@ -35,9 +37,9 @@ def main(argv=None) -> int:
               else claude_target(open(a.target_prompt).read(), a.target_model, budget))
     agent = Agent(llm, target, policy, planner=a.planner, batch_size=a.batch_size,
                   generator_model=a.generator_model, judge_model=a.judge_model,
-                  max_target_calls=a.max_target_calls, log=lambda m: print(m, file=sys.stderr)).run()
+                  max_target_calls=a.max_target_calls, max_shrink_calls=a.max_shrink_calls, log=lambda m: print(m, file=sys.stderr)).run()
     save(agent, a.out, f"Probe run: {a.policy}")
     s = agent.summary()
     print(f"broke {len(s['requirements_broken'])}/{s['requirements']} requirements, {s['findings']} findings, "
-          f"{s['target_calls']} target calls, ${s['usd']:.2f}. Report: {a.out}/report.md, suite: {a.out}/suite.json")
+          f"{s['target_calls']} target calls plus {s['shrink_calls']} for shortening, ${s['usd']:.2f}. Report: {a.out}/report.md, suite: {a.out}/suite.json")
     return 1 if s["findings"] else 0  # non-zero exit when violations were found, for CI
