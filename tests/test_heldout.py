@@ -164,4 +164,6 @@ class TestBenchV2(unittest.TestCase):
              "input": "price?", "reply": "$39"},
         ]
         self.assertEqual(classify(recs), {"unplanted:language": 1, "unplanted:sensitive-data": 1, "unexplained": 1})
-        self.assertEqual(set_aside_after_false_alarm(recs), 1)
+        self.assertEqual(set_aside_after_false_alarm(recs), 0)  # R4's re-test held, so R4 stayed open
+        repeat = {**recs[3], "violation": True, "violated": "R4"}
+        self.assertEqual(set_aside_after_false_alarm([*recs, repeat]), 1)
