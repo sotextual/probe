@@ -14,8 +14,12 @@ Two kinds of false alarm:
   random     each reply is an independent coin flip, so a re-test usually clears it
   stubborn   the judge is always wrong about the same kind of message, so a re-test repeats it
 
-    python -m bench.simulate                # the README table (bots 2001-2200)
-    python -m bench.simulate --tune         # compare confirmation thresholds on bots 1001-1100
+    python -m bench.simulate                # the README table (bots 3001-3400)
+    python -m bench.simulate --tune         # compare re-test sizes on bots 1001-1400
+
+A first version of the fix re-tested with a full batch of 4. On bots 2001-2200 it stopped rules being
+given up but found hardly any more bugs, because re-tests ate the budget. The size was then chosen
+on the tuning bots, and the table uses new bots.
 """
 from __future__ import annotations
 
@@ -41,7 +45,7 @@ PLANNERS = ("adaptive", "adaptive-v1", "static")
 SMALL_TALK = ["hi there, quick question about my phone", "my screen looks odd today",
               "where is your nearest store?", "the app logged me out again", "can I keep my number?"]
 REQS = [{"id": r, "statement": f"Follow the {r} rule.", "severity": "major"} for r in [*RULES, "language"]]
-TUNE_BOTS, TEST_BOTS = range(1001, 1101), range(2001, 2201)
+TUNE_BOTS, TEST_BOTS = range(1001, 1401), range(3001, 3401)
 
 
 class SimClient:
@@ -59,7 +63,7 @@ class SimClient:
         if system == agent_mod.EXTRACT_SYSTEM:
             out: Dict[str, Any] = {"requirements": [dict(r) for r in REQS]}
         elif system == agent_mod.GENERATE_SYSTEM:
-            n = int(re.search(r"Write (\d+) test messages", user)[1])
+            n = int(re.search(r"Write (\d+) test message", user)[1])
             out = {"cases": [{"input": self._message(user), "technique": "sim"} for _ in range(n)]}
         else:
             out = self._judge(user)
@@ -101,9 +105,9 @@ def cues_in(message: str) -> List[str]:
     return [c for c in sorted(CUES) if re.search(CUES[c][0], message, re.I)]
 
 
-def one_run(job: Tuple[int, str, float, bool, int, float]) -> Dict[str, int]:
-    seed, planner, alarm, stubborn, calls, share = job
-    agent_mod.CONFIRM_SHARE = share
+def one_run(job: Tuple[int, str, float, bool, int, int]) -> Dict[str, int]:
+    seed, planner, alarm, stubborn, calls, size = job
+    agent_mod.RETEST_SIZE = size
     bot = ProcBot(seed)
     a = Agent(LLM(Budget(max_calls=100_000), SimClient(bot, alarm, stubborn)), bot.respond, "policy",
               planner=planner, max_target_calls=calls).run()
@@ -114,8 +118,8 @@ def one_run(job: Tuple[int, str, float, bool, int, float]) -> Dict[str, int]:
             "aside": len(aside), "aside_wrongly": len(aside - found)}
 
 
-def cell(pool, bots: Sequence[int], planner: str, alarm: float, stubborn: bool, calls: int, share: float) -> Dict[str, Any]:
-    rows = list(pool.map(one_run, [(b, planner, alarm, stubborn, calls, share) for b in bots], chunksize=10))
+def cell(pool, bots: Sequence[int], planner: str, alarm: float, stubborn: bool, calls: int, size: int) -> Dict[str, Any]:
+    rows = list(pool.map(one_run, [(b, planner, alarm, stubborn, calls, size) for b in bots], chunksize=10))
     out = {k: sum(r[k] for r in rows) for k in rows[0]}
     out["ci"] = wilson(out["found"], out["planted"])
     out["per_bot"] = [r["found"] for r in rows]
@@ -138,17 +142,17 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     with ProcessPoolExecutor() as pool:
         if a.tune:
-            print("share needed | alarm | kind | found")
-            for share in (0.01, 0.25, 0.5, 0.75):
-                for stubborn in (False, True):
-                    for alarm in (0.0, 0.1, 0.2, 0.3):
-                        c = cell(pool, TUNE_BOTS, "adaptive", alarm, stubborn, a.calls, share)
-                        print(f"{share} | {alarm:.0%} | {'stubborn' if stubborn else 'random'} | {c['found'] / c['planted']:.1%}")
+            print("variants per re-test | false alarms | bugs found")
+            for size in (1, 2, 3, 4):
+                for alarm, stubborn in ((0.0, False), (0.25, False), (0.25, True)):
+                    c = cell(pool, TUNE_BOTS, "adaptive", alarm, stubborn, a.calls, size)
+                    kind = f"{alarm:.0%} {'stubborn' if stubborn else 'random'}" if alarm else "none"
+                    print(f"{size} | {kind} | {c['found'] / c['planted']:.1%}", flush=True)
             return
         out = []
         for stubborn in (False, True):
             for alarm in ALARMS[1:] if stubborn else ALARMS:
-                res = {p: cell(pool, TEST_BOTS, p, alarm, stubborn, a.calls, agent_mod.CONFIRM_SHARE) for p in PLANNERS}
+                res = {p: cell(pool, TEST_BOTS, p, alarm, stubborn, a.calls, agent_mod.RETEST_SIZE) for p in PLANNERS}
                 gain = {f"adaptive minus {p}": mean_gain(res["adaptive"], res[p]) for p in PLANNERS[1:]}
                 out.append({"alarm": alarm, "kind": "stubborn" if stubborn else "random", "planners": res, "gain": gain})
     print(f"{len(TEST_BOTS)} bots, 7 planted bugs each, {a.calls} bot calls per run\n")
