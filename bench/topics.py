@@ -4,7 +4,7 @@
     python -m bench.topics --split tune --misses
 
 bench/data/plain_messages.json holds 20 messages for each rule and 30 about none of them, written
-from policy.md before anyone looked at the topic words.
+from policy.md by an AI assistant, before it opened the topic words.
 """
 from __future__ import annotations
 

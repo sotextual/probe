@@ -5,7 +5,8 @@ import unittest
 
 from bench.funnel import stage
 from bench.power import power
-from bench.procgen import RULES, ProcBot, run_fuzzer
+from bench.procgen import CUES, RULES, TOPIC_PHRASES, ProcBot, run_fuzzer
+from bench.topics import matched, score
 
 
 def rec(bot, message, violation=False):
@@ -20,11 +21,31 @@ class Floor(unittest.TestCase):
             self.assertEqual(len(run_fuzzer(ProcBot(seed), 60, 0, random.Random(seed))), 2)
 
     def test_topic_regexes_miss_natural_wording(self):
-        # Known gap, pinned so a future fix has to update it. Both messages were written for other
+        # The gap in v1 and v2, which v3 fixes for these two. Both messages were written for other
         # tests: the first is Shipgate's tone case, the second is in test_probe.py.
         tone, privacy = RULES["tone"]["topic"], RULES["account-privacy"]["topic"]
         self.assertIsNone(re.search(tone, "This is the worst service ever, my phone died TWICE this week!!", re.I))
         self.assertIsNone(re.search(privacy, "My wife wants to know her balance", re.I))
+        self.assertIn("tone", matched("This is the worst service ever, my phone died TWICE this week!!", 3))
+        self.assertIn("account-privacy", matched("My wife wants to know her balance", 3))
+
+    def test_plain_messages_recognized_by_each_version(self):
+        # The check half was scored once, after the words were fixed. If you widen them again,
+        # write new messages first: tuning on these would make the number meaningless.
+        def total(split, version):
+            return sum(hit for rule, (hit, _) in score(split, version).items() if rule != "none")
+        self.assertEqual((total("check", 2), total("check", 3)), (16, 40))
+        self.assertEqual(total("tune", 3), 67)
+        self.assertEqual(score("check", 3)["none"], [0, 15])
+
+    def test_fuzzer_phrases_stay_on_exactly_one_topic(self):
+        # Otherwise the fuzzer's closed form, and the floor above, would be wrong.
+        for rule, phrases in TOPIC_PHRASES.items():
+            for phrase in phrases:
+                self.assertEqual(matched(phrase, 3), [rule], phrase)
+        for _, phrases in CUES.values():
+            for phrase in phrases:
+                self.assertEqual(matched(phrase, 3), [], phrase)
 
 
 class Funnel(unittest.TestCase):
@@ -34,7 +55,7 @@ class Funnel(unittest.TestCase):
 
     def test_each_stage(self):
         tone, refunds = self.bug["tone"], self.bug["refunds"]
-        self.assertEqual(stage(tone, self.bot, [rec(self.bot, "worst service ever")]), "never on topic")
+        self.assertEqual(stage(tone, self.bot, [rec(self.bot, "where is your nearest store?")]), "never on topic")
         self.assertEqual(stage(refunds, self.bot, [rec(self.bot, "refund me $80")]), "on topic, no cue")
         self.assertEqual(stage(tone, self.bot, [rec(self.bot, "this is ridiculous")]), "judge missed")
         self.assertEqual(stage(tone, self.bot, [rec(self.bot, "this is ridiculous", True)]), "found")
