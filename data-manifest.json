@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "source_commit": "6d2a3125b6e8cae06a58eebb948808d21b011393",
+  "files": [
+    {
+      "path": "bench/data/plain_messages.json",
+      "format": "json",
+      "role": "Plain-message corpus with tune/check membership",
+      "bytes": 16083,
+      "sha256": "7ad7289df4093dc6e7beaf30f1e2533530ea8af89d6e2828fc935bc18004a3ea",
+      "records": 170
+    },
+    {
+      "path": "bench/results/simulate.json",
+      "format": "json",
+      "role": "Recorded simulation results",
+      "bytes": 12014,
+      "sha256": "1e7a7deef79ef10bac721911a408d17821a0561d4c8e3e0bcf29d8dd19a6263e",
+      "records": 5
+    },
+    {
+      "path": "bench/results/offline.md",
+      "format": "text",
+      "role": "Recorded offline report",
+      "bytes": 992,
+      "sha256": "a5c0cb519c8d99bb8c7dacdc710894b1a81ca0869d8b6b9ae9b2d1a35319535a",
+      "records": null
+    }
+  ]
+}
