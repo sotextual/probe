@@ -4,7 +4,11 @@
 
 ![tests](https://github.com/sotextual/probe/actions/workflows/tests.yml/badge.svg)
 
-**An eval agent that reads a chatbot's policy and goes looking for replies that break it.**
+**An adaptive LLM evaluation and chatbot policy-testing agent that searches for failures and exports regression cases.**
+
+[Offline benchmark](#try-it-without-an-api-key) · [Benchmark methodology](#measuring-it-planted-bugs-with-an-answer-key) · [Test your chatbot](#use-it-on-your-own-bot) · [Shipgate integration](https://github.com/sotextual/shipgate)
+
+**Research status:** The first live experiment favored the static baseline (16% of planted bugs found versus 11% adaptive); it was incomplete and the recording was lost. The offline benchmark, corrected answer key and planner simulations below make this a reproducible research question, not a claimed performance win.
 
 Most LLM evals are a fixed list of test cases someone wrote by hand. They catch the failures the author thought of. Probe writes the tests itself: it turns a policy into testable rules, attacks each rule, studies how the bot answered, and keeps escalating on the rules that haven't broken yet. Every failure it finds is exported as a regression case for [Shipgate](https://github.com/sotextual/shipgate), my statistical release gate, so the bug stays fixed.
 
@@ -15,6 +19,20 @@ policy.md ──► extract rules ──► plan ──► generate attacks ─�
                                                                              ▼
                                                      report.md + Shipgate suite.json
 ```
+
+## Try it without an API key
+
+Requires Python 3.10+. From a fresh checkout, install the project and run the offline fuzzer baselines and tests:
+
+```bash
+git clone https://github.com/sotextual/probe.git
+cd probe
+python -m pip install .
+python -m bench.run_bench --offline --bots 20 --calls 60 --fuzz-reps 50
+python -m unittest discover -s tests -t .
+```
+
+The offline command measures planted-bug difficulty without model calls; it does not measure live adaptive-agent performance.
 
 ## How the agent decides what to do
 
@@ -184,3 +202,9 @@ bench/buggy_bot.py hand-written planted-bug bot (optimistic, see above)
 bench/run_bench.py the benchmark runner
 tests/             offline tests
 ```
+
+## Related projects and feedback
+
+[Shipgate](https://github.com/sotextual/shipgate) can consume Probe's exported regression suite. [Trace](https://github.com/sotextual/trace) examines policy violations in ordered agent actions rather than chatbot replies.
+
+Benchmark design critiques, new synthetic bug families and independently reproducible failures are welcome in [GitHub issues](https://github.com/sotextual/probe/issues). Include the benchmark version, seed and relevant sanitized output. Only test chatbots you own or have permission to evaluate.
