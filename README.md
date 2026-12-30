@@ -1,3 +1,5 @@
+<img src=".github/banner.svg" width="100%" alt="Probe. Reads a chatbot’s rules and looks for replies that break them.">
+
 # Probe
 
 ![tests](https://github.com/sotextual/probe/actions/workflows/tests.yml/badge.svg)
