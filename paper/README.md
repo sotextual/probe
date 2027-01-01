@@ -18,9 +18,9 @@ A fault requires one particular topic among seven and a set of $c$ cues among 16
 
 ### 1. Count the combinations
 
-There are $\\binom{16}{2}=16\\times15/2=120$ pairs. Dividing by two accounts for AB and BA being the same pair. To include both required cues in a three-cue message, choose the remaining cue from 14 possibilities. Of 560 triples, 14 work. The topic must also match.
+There are $\binom{16}{2}=16\times15/2=120$ pairs. Dividing by two accounts for AB and BA being the same pair. To include both required cues in a three-cue message, choose the remaining cue from 14 possibilities. Of 560 triples, 14 work. The topic must also match.
 
-$$p_{c,k}=\\frac{1}{7}\\frac{\\binom{16-c}{k-c}}{\\binom{16}{k}}=\\frac{1}{7}\\frac{\\binom{k}{c}}{\\binom{16}{c}}$$
+$$p_{c,k}=\frac{1}{7}\frac{\binom{16-c}{k-c}}{\binom{16}{k}}=\frac{1}{7}\frac{\binom{k}{c}}{\binom{16}{c}}$$
 
 For $k<c$ the probability is zero. For a specific pair, the per-message chance rises from $1/840$ to $1/280$. The analysis script uses the second expression.
 
@@ -32,7 +32,7 @@ $$D_{c,k}(n)=1-(1-p_{c,k})^n$$
 
 After 60 calls, a specific pair has a 6.90% discovery probability with two cues and 19.32% with three. To achieve a target probability $q$ between zero and one, solve for the smallest integer number of calls. Dividing by the negative logarithm reverses the inequality.
 
-$$n_{min}=\\left\\lceil\\frac{\\log(1-q)}{\\log(1-p)}\\right\\rceil$$
+$$n_{min}=\left\lceil\frac{\log(1-q)}{\log(1-p)}\right\rceil$$
 
 For a 90% chance with three cues, budget 644 calls. That target applies to one specified fault.
 
