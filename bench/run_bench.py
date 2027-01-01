@@ -27,6 +27,7 @@ import json
 import os
 import random
 import statistics
+import tempfile
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from bench import buggy_bot
@@ -206,10 +207,21 @@ def main(argv=None) -> None:
     ap.add_argument("--fuzz-reps", type=int, default=50, help="reps per bot for the cheap fuzz baselines")
     ap.add_argument("--record", help="save every Claude response to this JSONL")
     ap.add_argument("--replay", help="serve Claude responses from this JSONL instead of the API")
-    ap.add_argument("--out", default="bench/results")
+    ap.add_argument("--out", help="output directory (offline defaults to a new folder under probe-run/)")
     a = ap.parse_args(argv)
+    if a.out is None:
+        if a.offline:
+            os.makedirs("probe-run", exist_ok=True)
+            a.out = tempfile.mkdtemp(prefix="offline-", dir="probe-run")
+        else:
+            a.out = "bench/results"
     os.makedirs(a.out, exist_ok=True)
-    policy = open(os.path.join(HERE, "policy.md")).read()
+    if a.offline:
+        for filename in ("offline.json", "offline.md"):
+            if os.path.lexists(os.path.join(a.out, filename)):
+                ap.error(f"{filename} already exists in {a.out}; choose another --out directory")
+    with open(os.path.join(HERE, "policy.md")) as fh:
+        policy = fh.read()
     targets = bots(a.bench, a.bots)
 
     methods: Dict[str, List[Dict[str, Any]]] = {}
@@ -227,10 +239,17 @@ def main(argv=None) -> None:
     if a.bench == "procgen":
         results["closed_form"] = {k: [fuzz_find_probability(c, k, a.calls) for c in (0, 1, 2)] for k in (0, 1, 2, 3)}
     name = "offline" if a.offline else "results"
-    with open(os.path.join(a.out, f"{name}.json"), "w") as fh:
-        json.dump(results, fh, indent=2)
     table = report(results, a)
-    open(os.path.join(a.out, f"{name}.md"), "w").write(table + "\n")
+    mode = "x" if a.offline else "w"
+    try:
+        with open(os.path.join(a.out, f"{name}.json"), mode) as fh:
+            json.dump(results, fh, indent=2)
+        with open(os.path.join(a.out, f"{name}.md"), mode) as fh:
+            fh.write(table + "\n")
+    except FileExistsError as exc:
+        ap.error(f"{exc.filename} already exists; choose another --out directory")
+    if a.offline:
+        print(f"Offline results saved in {a.out}")
     print("\n" + table)
 
 

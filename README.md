@@ -32,6 +32,8 @@ python -m bench.run_bench --offline --bots 20 --calls 60 --fuzz-reps 50
 python -m unittest discover -s tests -t .
 ```
 
+Each offline run saves `offline.json` and `offline.md` in a new directory under `probe-run/` and prints its path. Use `--out DIR` to choose a directory. If either file already exists there, Probe stops before running so earlier results stay intact.
+
 The offline command measures planted-bug difficulty without model calls; it does not measure live adaptive-agent performance.
 
 ## How the agent decides what to do
