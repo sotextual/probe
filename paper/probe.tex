@@ -1,0 +1,99 @@
+\def\project{Probe}
+\input{style}
+\start{How Many Cues Should a Test Message Contain?}{Discovery probability and search budgets in a controlled chatbot benchmark}
+\noindent\textbf{\textit{Abstract}---A test generator can spend a fixed budget on many short messages or fewer messages that combine several conditions. We evaluate four random generators on 20 simulated chatbots with seven planted faults each. Across 4,000 runs of 60 calls, increasing the number of cues per message from two to three raises mean discoveries from 4.129 to 4.808. Yet the three-cue generator finds only 413 of 2,000 two-condition fault opportunities. A counting model explains the gap and estimates the smaller advantage that remains when the budget counts phrases.}
+
+\sect{I. What a missed fault means}
+Suppose a chatbot fails only when a particular topic appears with two distinct contextual signals. A test generator may recognize the topic and know every relevant phrase yet rarely assemble the right combination. If it samples one signal per message, a larger call budget alone cannot solve the problem under exact matching.
+
+Probe [1] includes a synthetic benchmark with observable fault identifiers. We use it to isolate the search problem from errors in judging a reply. We ask how much discovery improves when a message carries an extra cue and whether that improvement persists when longer messages cost more.
+
+\sect{II. Experimental design}
+We run the procedural generator in version 3 at revision \texttt{fa23e14}. Bot seeds 1 through 20 assign seven rules to two faults requiring only a topic, three requiring one additional cue and two requiring a pair. The bot draws each required set from 16 cue families. We call these strata zero, one and two according to the number of required cues $c$.
+
+Each test picks one of seven topics uniformly and samples $k$ distinct cue families without replacement. The generator draws a phrase from each selected family and shuffles the parts. The simulated bot returns the first matching fault identifier, if any. Each run counts a given identifier at most once. The generator knows the vocabulary but does not consult the bot's hidden assignment.
+\newpage
+\noindent Each width $k\in\{0,1,2,3\}$ receives 50 repetitions per bot, with 60 calls per repetition. One pseudorandom stream per width starts with seed $k$. The four methods together issue 240,000 simulated calls. No external language model or learned judge participates.
+
+\sect{III. A coverage model}
+Consider one fault requiring a specific topic and $c$ cues. Of the $\binom{16}{k}$ possible samples, $\binom{16-c}{k-c}$ contain every required cue. Assuming exact topic and cue matches, the per-call probability for $k\ge c$ is
+\begin{equation}
+ p_{c,k}=\frac{1}{7}\frac{\binom{16-c}{k-c}}{\binom{16}{k}}.
+\end{equation}
+Set $p_{c,k}=0$ when $k<c$. Under independent draws across messages, the probability of discovery within $n$ calls and the expected number of distinct discoveries are
+\begin{align}
+ D_{c,k}(n)&=1-(1-p_{c,k})^n,\\
+ E_k(n)&=2D_{0,k}(n)+3D_{1,k}(n)+2D_{2,k}(n).
+\end{align}
+Linearity of expectation allows faults within a run to be dependent. The implemented matcher uses regular expressions and returns at most one fault per message. Overlapping matches can therefore cause departures from this idealized model.
+
+\tbl{Table I. Observed discoveries at 60 calls}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule $k$ & $c=0$ & $c=1$ & $c=2$ & Mean & $E_k(60)$\\\midrule
+0&2,000&0&0&2.000&2.000\\
+1&2,000&1,290&0&3.290&3.248\\
+2&2,000&1,991&138&4.129&4.120\\
+3&2,000&2,395&413&4.808&4.798\\\bottomrule
+\end{tabular*}\par}
+\noindent{\small Each row covers 1,000 runs. Stratum denominators are 2,000, 3,000 and 2,000. Means count distinct faults per run out of seven. The final column is a prediction.}
+
+\sect{IV. Where the gain occurs}
+Adding a third cue yields 679 additional discoveries over 1,000 runs. Of those, 404 come from single-cue faults and 275 from pairs. Topic-only faults contribute nothing to the observed difference.
+\newpage
+\sect{V. Uncertainty across bots}
+The 50 repetitions on a bot share the same hidden rules. Treating 7,000 fault opportunities as independent would obscure this structure. For bot $i$, let $\bar Y_{i,k}$ be the mean number of distinct discoveries across repetitions at width $k$. We compare widths on the same bot using
+\begin{equation}
+ \widehat{\Delta}=\frac{1}{20}\sum_{i=1}^{20}
+ (\bar Y_{i,3}-\bar Y_{i,2}).
+\end{equation}
+The observed difference is 0.679 faults per run. Bot-level differences range from 0.38 to 0.94. Resampling 20 paired bot means with replacement 10,000 times gives a 95\% percentile interval of $[0.619,0.739]$ [2]. The calculation uses seed 2027 and order statistics 250 and 9,750. Pairing applies to bot assignments. The two generators do not share message draws.
+
+The interval describes sensitivity to reweighting the 20 observed bots. All use the same rule inventory and difficulty mix. The calculation cannot quantify uncertainty about a new policy domain or the behavior of a deployed chatbot.
+
+\sect{VI. The cost of a rare pair}
+For a specified pair the per-call chance rises from $1/840$ at width two to $3/840$ at width three. Each three-element sample contains three possible pairs. Even after 60 calls the model predicts only 19.32\% coverage at width three, compared with 20.65\% observed.
+
+To plan a run targeting probability $q$ for one particular fault, invert (2) for $0<p_{c,k}<1$:
+\begin{equation}
+ n_{\min}=\left\lceil\frac{\log(1-q)}{\log(1-p_{c,k})}\right\rceil.
+\end{equation}
+\tbl{Table II. Calls for a specified pair}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Width & $D_{2,k}(60)$ & $q=0.50$ & $q=0.90$\\\midrule
+Two cues &6.90\% &582&1,934\\
+Three cues &19.32\% &194&644\\\bottomrule
+\end{tabular*}\par}
+\medskip
+At the current budget even a generator with the dictionary in hand will usually miss a particular pair. The 644-call estimate applies to a single specified pair. Achieving simultaneous coverage of all faults is a different objective.
+\newpage
+\sect{VII. Equalizing phrase budgets}
+Each message contains one topic phrase and $k$ cue phrases. A 60-call comparison therefore grants the widest generator four times as many phrases as the narrowest. Consider instead an allowance of 240 phrases, giving each method $\lfloor240/(1+k)\rfloor$ calls. Table III evaluates (3) analytically. These are projections, separate from the observed trials.
+
+\tbl{Table III. Predicted faults per run}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule $k$ & Calls allowed & 240 phrases & 60 calls\\\midrule
+0&240&2.000&2.000\\
+1&120&3.977&3.248\\
+2&80&4.472&4.120\\
+3&60&4.798&4.798\\\bottomrule
+\end{tabular*}\par}
+\medskip
+The projected advantage of three cues over two falls from 0.678 to 0.326 discoveries. A phrase budget thus removes about half of the modeled gain. Phrase length varies, and neither budget captures latency, token billing or whether a person would naturally combine those cues.
+
+\sect{VIII. Scope and next experiment}
+This study concerns random testing of simulated faults. A real evaluation must also recognize a violation from the reply. Probe's earlier adaptive versus static pilot was incomplete and its recording was lost [1]. Its results are excluded here. These offline findings establish no ranking between language-model planners.
+
+A follow-up should freeze bot seeds and policies, reserve a separate vocabulary for evaluation, and compare both planners at matched call and token ceilings. Preserve each response with its run identifier, record early stops and score trigger activation separately from judge recognition. A planner can then be credited for reaching a fault even when the judge misses it.
+
+\sect{IX. Conclusion}
+Three cues perform best among the tested widths, but the size of the advantage depends on the budget. For rare combinations, reporting per-fault coverage alongside total discoveries makes the gaps in a test suite visible.
+
+\refs
+[1] J. S. Domingo, \href{https://github.com/sotextual/probe/tree/fa23e14}{Probe, revision fa23e14}, procedural benchmark and experiment record. See \texttt{bench/procgen.py} and \texttt{bench/run\_bench.py}.
+
+[2] B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\note
+\end{document}
