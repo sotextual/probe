@@ -13,3 +13,5 @@ dist/
 htmlcov/
 .env.local
 .DS_Store
+
+*.tar.gz
