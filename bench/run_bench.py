@@ -209,6 +209,12 @@ def main(argv=None) -> None:
     ap.add_argument("--replay", help="serve Claude responses from this JSONL instead of the API")
     ap.add_argument("--out", help="output directory (offline defaults to a new folder under probe-run/)")
     a = ap.parse_args(argv)
+    if a.offline:
+        if a.bench != "procgen":
+            ap.error("--offline requires --bench procgen because only generated bots support fuzzing")
+        for option, count in (("--bots", a.bots), ("--calls", a.calls), ("--fuzz-reps", a.fuzz_reps)):
+            if count < 1:
+                ap.error(f"{option} must be positive for an offline benchmark")
     if a.out is None:
         if a.offline:
             os.makedirs("probe-run", exist_ok=True)

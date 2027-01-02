@@ -42,3 +42,16 @@ class OfflineArtifactsTest(unittest.TestCase):
                 self.assertEqual(err.exception.code, 2)
                 self.assertEqual(list(Path(tmp).iterdir()), [old])
                 self.assertEqual(old.read_text(), "previous result")
+
+    def test_empty_offline_experiments_fail_before_creating_artifacts(self):
+        for option, value in (("--bench", "handwritten"), ("--calls", "-1"),
+                              ("--calls", "0"), ("--bots", "0"), ("--fuzz-reps", "0")):
+            with self.subTest(option=option, value=value), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp, "trial")
+                errors = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+                    with self.assertRaises(SystemExit) as err:
+                        run_bench.main(self.args + [option, value, "--out", str(out)])
+                self.assertEqual(err.exception.code, 2)
+                self.assertIn(option, errors.getvalue())
+                self.assertFalse(out.exists())
